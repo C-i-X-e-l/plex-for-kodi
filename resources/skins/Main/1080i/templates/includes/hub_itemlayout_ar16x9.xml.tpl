@@ -1,3 +1,103 @@
+{% if core.layout == "modern" %}
+<!-- Modern 16x9 item layout (432x243) - uses hub_id variable -->
+<itemlayout width="468" condition="String.IsEqual(Window.Property(hub.display.{{ hub_id }}),ar16x9)">
+    <control type="group">
+        <posx>20</posx>
+        <posy>{{ vscale(44) }}</posy>
+        <control type="group">
+            <posx>0</posx>
+            <posy>0</posy>
+            <control type="group">
+                <visible>!String.IsEmpty(ListItem.Property(is.end))</visible>
+                <control type="image">
+                    <posx>0</posx>
+                    <posy>0</posy>
+                    <width>432</width>
+                    <height>{{ vscale(243) }}</height>
+                    <texture diffuse="{{ theme.modern.masks.ar16x9 }}" colordiffuse="{{ theme.colors.surface }}">script.plex/white-square.png</texture>
+                </control>
+                <control type="image">
+                    <visible>String.IsEmpty(ListItem.Property(is.updating))</visible>
+                    <posx>188</posx>
+                    <posy>{{ vscale(78) }}</posy>
+                    <width>56</width>
+                    <height>{{ vscale(88) }}</height>
+                    <texture colordiffuse="{{ theme.colors.text_muted }}">script.plex/indicators/chevron-white.png</texture>
+                </control>
+                <control type="image">
+                    <visible>!String.IsEmpty(ListItem.Property(is.updating))</visible>
+                    <posx>160</posx>
+                    <posy>{{ vscale(66) }}</posy>
+                    <width>112</width>
+                    <height>{{ vscale(112) }}</height>
+                    <texture>script.plex/home/busy.gif</texture>
+                </control>
+            </control>
+            <control type="image">
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>432</width>
+                <height>{{ vscale(243) }}</height>
+                <texture diffuse="{{ theme.modern.masks.ar16x9 }}">$INFO[ListItem.Property(thumb.fallback)]</texture>
+                <aspectratio>scale</aspectratio>
+            </control>
+            <control type="image">
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>432</width>
+                <height>{{ vscale(243) }}</height>
+                <texture diffuse="{{ theme.modern.masks.ar16x9 }}" background="true">$INFO[ListItem.Thumb]</texture>
+                <aspectratio>scale</aspectratio>
+            </control>
+            <control type="group">
+                <visible>!String.IsEmpty(ListItem.Property(progress))</visible>
+                <posx>12</posx>
+                <posy>{{ vscale(226) }}</posy>
+                <control type="image">
+                    <posx>0</posx>
+                    <posy>0</posy>
+                    <width>408</width>
+                    <height>{{ vscale(8) }}</height>
+                    <texture border="4">script.plex/white-square-rounded-4r.png</texture>
+                    <colordiffuse>{{ theme.colors.progress_track }}</colordiffuse>
+                </control>
+                <control type="image">
+                    <posx>0</posx>
+                    <posy>1</posy>
+                    <width>408</width>
+                    <height>{{ vscale(6) }}</height>
+                    <texture>$INFO[ListItem.Property(progress)]</texture>
+                    <colordiffuse>{{ theme.colors.progress }}</colordiffuse>
+                </control>
+            </control>
+            <control type="label">
+                <scroll>false</scroll>
+                <posx>0</posx>
+                <posy>{{ vscale(254) }}</posy>
+                <width>432</width>
+                <height>{{ vscale(30) }}</height>
+                <font>font10</font>
+                <align>left</align>
+                <textcolor>{{ theme.colors.text }}</textcolor>
+                <label>$INFO[ListItem.Label]</label>
+            </control>
+            <control type="label">
+                <scroll>false</scroll>
+                <visible>!String.IsEmpty(Window.Property(hub.text2lines.{{ hub_id }}))</visible>
+                <posx>0</posx>
+                <posy>{{ vscale(280) }}</posy>
+                <width>432</width>
+                <height>{{ vscale(28) }}</height>
+                <font>font10</font>
+                <align>left</align>
+                <textcolor>{{ theme.colors.text_muted }}</textcolor>
+                <label>$INFO[ListItem.Label2]</label>
+            </control>
+            {% include "includes/watched_indicator.xml.tpl" with xoff=428 & uw_size=40 & with_count=True & scale="small" %}
+        </control>
+    </control>
+</itemlayout>
+{% else %}
 <!-- 16x9 item layout (532x299) - uses hub_id variable -->
 <itemlayout width="575" condition="String.IsEqual(Window.Property(hub.display.{{ hub_id }}),ar16x9)">
     <control type="group">
@@ -57,7 +157,7 @@
                     <width>532</width>
                     <height>{{ vscale(10) }}</height>
                     <texture>script.plex/white-square.png</texture>
-                    <colordiffuse>C0000000</colordiffuse>
+                    <colordiffuse>{{ theme.colors.progress_track }}</colordiffuse>
                 </control>
                 <control type="image">
                     <posx>0</posx>
@@ -65,7 +165,7 @@
                     <width>532</width>
                     <height>{{ vscale(8) }}</height>
                     <texture>$INFO[ListItem.Property(progress)]</texture>
-                    <colordiffuse>FFCC7B19</colordiffuse>
+                    <colordiffuse>{{ theme.colors.progress }}</colordiffuse>
                 </control>
             </control>
             <control type="label">
@@ -76,7 +176,7 @@
                 <height>{{ vscale(35) }}</height>
                 <font>font10</font>
                 <align>center</align>
-                <textcolor>FFFFFFFF</textcolor>
+                <textcolor>{{ theme.colors.text }}</textcolor>
                 <label>$INFO[ListItem.Label]</label>
             </control>
             <control type="label">
@@ -88,10 +188,11 @@
                 <height>{{ vscale(35) }}</height>
                 <font>font10</font>
                 <align>center</align>
-                <textcolor>FFFFFFFF</textcolor>
+                <textcolor>{{ theme.colors.text_muted }}</textcolor>
                 <label>$INFO[ListItem.Label2]</label>
             </control>
             {% include "includes/watched_indicator.xml.tpl" with xoff=532 & uw_size=48 & with_count=True & scale="medium" %}
         </control>
     </control>
 </itemlayout>
+{% endif %}

@@ -4,6 +4,15 @@
 <control type="group">
     <posx>660</posx>
     <posy>{{ vscale(145) }}</posy>
+    {% if core.layout == "modern" %}
+    <control type="image">
+        <posx>0</posx>
+        <posy>0</posy>
+        <width>600</width>
+        <height>{{ vscale(790) }}</height>
+        <texture border="30">{{ theme.modern.assets.dialog_panel }}</texture>
+    </control>
+    {% else %}
     <control type="image">
         <posx>-40</posx>
         <posy>{{ vscale(-40) }}</posy>
@@ -27,6 +36,7 @@
         <texture flipy="true" border="10">script.plex/white-square-top-rounded.png</texture>
         <colordiffuse>D3111111</colordiffuse>
     </control>
+    {% endif %}
     <control type="label">
         <posx>0</posx>
         <posy>0</posy>
@@ -92,13 +102,23 @@
             </control>
         </itemlayout>
         <focusedlayout height="{{ vscale(100) }}">
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <posx>10</posx>
+                <posy>{{ vscale(6) }}</posy>
+                <width>580</width>
+                <height>{{ vscale(88) }}</height>
+                <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <posx>0</posx>
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(100) }}</height>
-                <texture colordiffuse="FFE5A00D">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}">script.plex/white-square.png</texture>
             </control>
+            {% endif %}
             <control type="label">
                 <visible>String.IsEmpty(ListItem.Label2)</visible>
                 <posx>20</posx>
@@ -108,7 +128,7 @@
                 <font>font12</font>
                 <align>left</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}{{ theme.colors.text_on_accent }}{% endif %}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>15</scrollspeed>
                 <label>$INFO[ListItem.Label]</label>
@@ -122,7 +142,7 @@
                 <font>font12</font>
                 <align>left</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}{{ theme.colors.text_on_accent }}{% endif %}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>15</scrollspeed>
                 <label>$INFO[ListItem.Label]</label>
@@ -135,7 +155,7 @@
                 <font>font10</font>
                 <align>left</align>
                 <aligny>center</aligny>
-                <textcolor>FF222222</textcolor>
+                <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}FF222222{% endif %}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>15</scrollspeed>
                 <label>$INFO[ListItem.Label2]</label>

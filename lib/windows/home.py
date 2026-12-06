@@ -143,6 +143,56 @@ class PinnedTypeHubsTask(backgroundthread.Task):
             self.callback(self.section, hubs)
 
 
+class HomeWatchlistHubTask(backgroundthread.Task):
+    """Fetches the user's Plex Watchlist items as a single hub row for the Home screen."""
+
+    def setup(self, section, callback, size=HUB_PAGE_SIZE):
+        self.section = section
+        self.callback = callback
+        self.size = size
+        return self
+
+    def run(self):
+        if self.isCanceled():
+            return
+        if not plexapp.SERVERMANAGER.selectedServer or not self.section or not self.section.server:
+            return
+        try:
+            hub = plexlibrary.WatchlistAllHub(self.section, page_size=self.size)
+            hub.set('title', T(34000, 'Watchlist'))
+            if self.isCanceled():
+                return
+            self.callback(hub if hub.items else None)
+        except plexnet.exceptions.RateLimited as error:
+            util.DEBUG_LOG('Home Watchlist hub rate-limited ({}s)', error.retry_after)
+        except plexnet.exceptions.BadRequest:
+            util.DEBUG_LOG('Bad request fetching Home Watchlist hub')
+        except Exception:
+            util.DEBUG_LOG('Failed fetching Home Watchlist hub')
+
+
+class SpotlightLogoTask(backgroundthread.Task):
+    """Fetches/validates a clearLogo off the GUI thread for the Modern (Vertical) Spotlight Hero."""
+
+    def setup(self, item, seq, dim, callback):
+        self.item = item
+        self.seq = seq
+        self.dim = dim
+        self.callback = callback
+        return self
+
+    def run(self):
+        if self.isCanceled():
+            return
+        try:
+            logo = util.clearLogoFrom(self.item, *self.dim) or ''
+        except Exception:
+            logo = ''
+        if self.isCanceled():
+            return
+        self.callback(self.seq, logo)
+
+
 class PathMappingProbeTask(backgroundthread.Task):
     """Checks the Kodi-side roots of mapped libraries. Runs in the background because a
     dead SMB/NFS share blocks for the full mount timeout, which would stall the section
@@ -526,12 +576,33 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
     # Hub base ID - hubs are dynamically generated starting from this ID
     HUB_BASE_ID = 400
 
+    # Continue Watching hub identifiers subject to continue_watching_posters override
+    CONTINUE_WATCHING_HUBS = ('home.continue', 'continueWatching')
+
+    def _continueWatchingDisplayOverride(self, identifier):
+        """Return 'poster', 'ar16x9', or None based on continue_watching_posters setting."""
+        if identifier not in self.CONTINUE_WATCHING_HUBS:
+            return None
+        pref = util.getSetting('continue_watching_posters', 'auto')
+        if pref in ('on', True):
+            return 'poster'
+        if pref in ('off', False):
+            return 'ar16x9'
+        # 'auto': posters by default in Modern (Vertical) layout, native PM4K behavior in Classic
+        if getattr(self, 'isModernLayout', False):
+            return 'poster'
+        return None
+
     def getHubDisplayType(self, hub, identifier):
         """Determine the display type for a hub: 'poster', 'ar16x9', or 'square'.
 
         With dynamic hub templating, all hubs support all display types via
         conditional visibility based on the hub.display.4XX window property.
         """
+        cw_override = self._continueWatchingDisplayOverride(identifier)
+        if cw_override:
+            return cw_override
+
         # Mixed content hubs (like Continue Watching) always use poster
         if identifier in self.HUBS_MIXED_CONTENT:
             return 'poster'
@@ -574,7 +645,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
     # Hub identifiers that should NOT show progress (watchlist/discovery hubs)
     HUBS_NO_PROGRESS = {
-        'watchlist.continueWatching', 'watchlist.coming-soon', 'watchlist.recently-added',
+        'watchlist.all', 'watchlist.continueWatching', 'watchlist.coming-soon', 'watchlist.recently-added',
         'home.top_watchlisted', 'home.coming-soon', 'home.trending-friends',
         'home.trending-for-you', 'home.new-for-you',
     }
@@ -609,6 +680,15 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         # Watchlist/discovery hubs don't show progress
         if identifier in self.HUBS_NO_PROGRESS:
             flags['with_progress'] = False
+
+        # Honor continue_watching_posters setting before mixed/prefix defaults
+        cw_override = self._continueWatchingDisplayOverride(identifier)
+        if cw_override == 'poster':
+            return flags
+        if cw_override == 'ar16x9':
+            flags['ar16x9'] = True
+            flags['with_art'] = True
+            return flags
 
         # Mixed content hubs (continue watching, on deck, in progress) always use poster
         # Don't auto-detect from content as they contain both movies and episodes
@@ -668,10 +748,12 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
     THUMB_POSTER_DIM = util.scaleResolution(244, 361)
     THUMB_AR16X9_DIM = util.scaleResolution(532, 299)
     THUMB_SQUARE_DIM = util.scaleResolution(244, 244)
+    SPOTLIGHT_LOGO_DIM = util.scaleResolution(560, 108)
 
     def __init__(self, *args, **kwargs):
         kodigui.BaseWindow.__init__(self, *args, **kwargs)
         SpoilersMixin.__init__(self, *args, **kwargs)
+        self.isModernLayout = util.getSetting('ui_layout', 'modern') != 'classic'
         self.lastSection = home_section
         self.lastHubs = None
         self.tasks = []
@@ -681,8 +763,14 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         self.sectionChangeThread = None
         self.sectionChangeTimeout = 0
         self.lastFocusID = None
+        self._lastHubFocusID = None
         self.lastNonOptionsFocusID = None
+        self._spotlightSeq = 0
+        self._spotlightKey = None
+        self._spotlightTimer = None
         self.sectionHubs = {}
+        self._homeWatchlistHub = None
+        self._autoFocusHomeHubPending = False
         self.updateHubs = {}
         self.changingServer = False
         self._shuttingDown = False
@@ -767,9 +855,12 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         )
         self.hubFocusIndexes = tuple(range(hub_count))
 
+        if getattr(self, 'isModernLayout', False):
+            self._autoFocusHomeHubPending = True
         self.bottomItem = 0
         if self.serverRefresh():
-            self.setFocusId(self.SECTION_LIST_ID)
+            if not getattr(self, 'isModernLayout', False) or self._autoFocusHomeHubPending:
+                self.setFocusId(self.SECTION_LIST_ID)
 
         self.hookSignals()
         util.CRON.registerReceiver(self)
@@ -797,6 +888,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
             player.PLAYER.stopAndWait(fade=util.addonSettings.themeMusicFade, deferred=True)
 
         self._anyItemAction = False
+        self.isModernLayout = util.getSetting('ui_layout', 'modern') != 'classic'
         if self._applyTheme:
             self.closeWRecompileTpls()
             return
@@ -1227,7 +1319,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
         # When CW mode changes, map order between old/new identifiers so user ordering is preserved.
         if section_key is None:  # Home section only
-            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', False)
+            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', util.defaultNewContinueWatching())
             if use_new_continue_watching:
                 if 'home.continue' in user_order and 'continueWatching' not in user_order:
                     user_order['continueWatching'] = user_order['home.continue']
@@ -1405,7 +1497,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         # Normalize CW identifiers in config to match the current mode, so Manage Hubs shows
         # the correct enabled state and _moveHubToPosition can find entries by catalog_id.
         if section_key is None and has_custom_config and configured_hubs:
-            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', False)
+            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', util.defaultNewContinueWatching())
             configured_ids = {h.get('catalog_id', h.get('identifier')) for h in configured_hubs}
             if use_new_continue_watching and ('home.continue' in configured_ids or 'home.ondeck' in configured_ids) \
                     and 'continueWatching' not in configured_ids:
@@ -1958,7 +2050,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         # When CW mode changes, the hub identifiers change but saved config may have old ones.
         # Map between them so hubs stay enabled after switching modes.
         if section_key is None:  # Home section only
-            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', False)
+            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', util.defaultNewContinueWatching())
             if use_new_continue_watching:
                 if 'home.continue' in enabled or 'home.ondeck' in enabled:
                     enabled.add('continueWatching')
@@ -2078,7 +2170,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
         # When CW mode changes, map order between old/new identifiers so user ordering is preserved.
         if section_key is None:  # Home section only
-            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', False)
+            use_new_continue_watching = util.getSetting('hubs_use_new_continue_watching', util.defaultNewContinueWatching())
             if use_new_continue_watching:
                 if 'home.continue' in catalog_id_to_order and 'continueWatching' not in catalog_id_to_order:
                     catalog_id_to_order['continueWatching'] = catalog_id_to_order['home.continue']
@@ -2270,6 +2362,210 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
     def updateProperties(self, *args, **kwargs):
         self.setBoolProperty('bifurcation_lines', util.getSetting('hubs_bifurcation_lines'))
 
+    def setActiveSectionMeta(self, section):
+        if not getattr(self, 'isModernLayout', False):
+            return
+        if not section or section.key is None:
+            self.setProperty('section.active.title', '')
+            self.setProperty('section.active.icon', 'script.plex/home/type/home.png')
+        else:
+            self.setProperty('section.active.title', getattr(section, 'title', '') or '')
+            stype = getattr(section, 'type', 'home') or 'home'
+            if section == playlists_section:
+                icon = 'script.plex/home/type/playlists.png'
+            elif section == watchlist_section:
+                icon = 'script.plex/home/type/watchlist.png'
+            else:
+                icon = 'script.plex/home/type/{0}.png'.format(stype)
+            self.setProperty('section.active.icon', icon)
+
+    def clearSpotlight(self):
+        self._spotlightSeq += 1
+        self._spotlightKey = None
+        if self._spotlightTimer:
+            try:
+                self._spotlightTimer.cancel()
+            except Exception:
+                pass
+            self._spotlightTimer = None
+        self.setProperties(
+            (
+                'spotlight.title',
+                'spotlight.subtitle',
+                'spotlight.content_rating',
+                'spotlight.meta',
+                'spotlight.summary',
+                'spotlight.clearlogo',
+            ),
+            '',
+        )
+
+    def _spotlightLogoCallback(self, seq, logo):
+        if seq != self._spotlightSeq or self._shuttingDown:
+            return
+        self.setProperty('spotlight.clearlogo', logo or '')
+
+    def updateSpotlightFrom(self, obj, immediate=False):
+        if not getattr(self, 'isModernLayout', False):
+            return
+        if not obj:
+            self.clearSpotlight()
+            return
+
+        rk = getattr(obj, 'ratingKey', None) or getattr(obj, 'key', None) or id(obj)
+        if rk == self._spotlightKey:
+            return
+        self._spotlightKey = rk
+        self._spotlightSeq += 1
+        seq = self._spotlightSeq
+
+        obj_type = getattr(obj, 'type', '') or ''
+        title = ''
+        subtitle = ''
+        hide_summary = False
+
+        if obj_type == 'episode':
+            title = getattr(obj, 'grandparentTitle', '') or getattr(obj, 'title', '') or ''
+            parts = []
+            pidx = getattr(obj, 'parentIndex', None)
+            idx = getattr(obj, 'index', None)
+            if pidx and idx:
+                parts.append(u'{0} \u2022 {1}'.format(T(32310, 'S').format(pidx), T(32311, 'E').format(idx)))
+            hide_ep_title = False
+            try:
+                if hasattr(self, 'no_spoilers') and self.no_spoilers and not getattr(obj, 'isWatched', False):
+                    if 'unwatched' in self.no_spoilers:
+                        hide_summary = 'hide_summary' in self.no_spoilers
+                        hide_ep_title = 'no_unwatched_episode_titles' in self.no_spoilers
+            except Exception:
+                pass
+            if not hide_ep_title and getattr(obj, 'title', None):
+                parts.append(obj.title)
+            subtitle = u' \u2014 '.join(parts)
+        elif obj_type == 'season':
+            title = getattr(obj, 'parentTitle', '') or getattr(obj, 'title', '') or ''
+            subtitle = getattr(obj, 'title', '') or ''
+        elif obj_type in ('album', 'track'):
+            title = getattr(obj, 'title', '') or ''
+            subtitle = getattr(obj, 'parentTitle', '') or getattr(obj, 'grandparentTitle', '') or ''
+        else:
+            title = getattr(obj, 'title', '') or ''
+            subtitle = getattr(obj, 'tagline', '') or ''
+
+        content_rating = str(getattr(obj, 'contentRating', '') or '')
+
+        meta_parts = []
+        year = getattr(obj, 'year', None)
+        if year:
+            meta_parts.append(str(year))
+        duration = getattr(obj, 'duration', None)
+        try:
+            dur_ms = duration.asInt() if hasattr(duration, 'asInt') else int(duration or 0)
+        except Exception:
+            dur_ms = 0
+        if dur_ms > 0:
+            meta_parts.append(util.durationToText(dur_ms))
+        rating = getattr(obj, 'audienceRating', None) or getattr(obj, 'rating', None)
+        try:
+            rval = rating.asFloat() if hasattr(rating, 'asFloat') else float(rating or 0)
+            if rval > 0:
+                meta_parts.append(u'\u2605 {0:.1f}'.format(rval))
+        except Exception:
+            pass
+        try:
+            genres = getattr(obj, 'genres', None)
+            if callable(genres):
+                genres = genres()
+            if genres:
+                glist = [g.tag for g in list(genres)[:3] if getattr(g, 'tag', None)]
+                if glist:
+                    meta_parts.append(u', '.join(glist))
+        except Exception:
+            pass
+
+        summary = '' if hide_summary else (getattr(obj, 'summary', '') or '')
+        if summary:
+            summary = summary.replace('\r\n', ' ').replace('\n', ' ').strip()
+
+        self.setProperty('spotlight.title', title)
+        self.setProperty('spotlight.subtitle', subtitle)
+        self.setProperty('spotlight.content_rating', content_rating)
+        self.setProperty('spotlight.meta', u'  \u2022  '.join(meta_parts))
+        self.setProperty('spotlight.summary', summary)
+        self.setProperty('spotlight.clearlogo', '')
+
+        if self._spotlightTimer:
+            try:
+                self._spotlightTimer.cancel()
+            except Exception:
+                pass
+            self._spotlightTimer = None
+
+        if util.getSetting('clear_logos', True):
+            def _dispatch_logo():
+                if seq != self._spotlightSeq or self._shuttingDown:
+                    return
+                task = SpotlightLogoTask().setup(obj, seq, self.SPOTLIGHT_LOGO_DIM, self._spotlightLogoCallback)
+                self.tasks.append(task)
+                backgroundthread.BGThreader.addTask(task)
+
+            if immediate:
+                _dispatch_logo()
+            else:
+                self._spotlightTimer = threading.Timer(0.15, _dispatch_logo)
+                self._spotlightTimer.daemon = True
+                self._spotlightTimer.start()
+
+    def focusActiveHub(self):
+        if self._lastHubFocusID and 399 < self._lastHubFocusID < 500:
+            idx = self._lastHubFocusID - 400
+            if idx < len(self.hubControls) and self.hubControls[idx]:
+                self.setFocusId(self._lastHubFocusID)
+                self.checkHubItem(self._lastHubFocusID)
+                return
+        self.focusFirstValidHub(0)
+
+    @staticmethod
+    def _isNonVideoHomeHub(hub, identifier):
+        ident = (identifier or '').lower()
+        if any(ident.startswith(p) for p in ('home.music', 'music.', 'artist.', 'album.', 'track.', 'home.photos', 'photo.', 'playlists.audio')):
+            return True
+        if any(k in ident for k in ('music', 'album', 'artist', 'track', 'photo')):
+            return True
+        htype = getattr(hub, 'type', None)
+        return htype in ('artist', 'album', 'track', 'photo')
+
+    def _injectHomeWatchlistHub(self, hubs, section):
+        """Optionally place the user's Plex Watchlist hub on Home after video hubs and ahead of music/photo hubs."""
+        if not section or section.key is not None:
+            return hubs
+        if not util.getUserSetting('show_watchlist_on_home', True):
+            return hubs
+        wl_hub = getattr(self, '_homeWatchlistHub', None)
+        if not wl_hub or not getattr(wl_hub, 'items', None):
+            return hubs
+
+        existing_ids = set()
+        for h in hubs:
+            existing_ids.add(getattr(h, 'hubIdentifier', None))
+        if getattr(wl_hub, 'hubIdentifier', None) in existing_ids:
+            return hubs
+
+        hubs_list = list(hubs)
+        insert_at = len(hubs_list)
+        for idx, h in enumerate(hubs_list):
+            ident = h.getCleanHubIdentifier(is_home=True)
+            if self._isNonVideoHomeHub(h, ident):
+                insert_at = idx
+                break
+
+        hubs_list.insert(insert_at, wl_hub)
+        result = HubsList(hubs_list)
+        result.identifier = getattr(hubs, 'identifier', None)
+        result.lastUpdated = getattr(hubs, 'lastUpdated', time.time())
+        result.invalid = getattr(hubs, 'invalid', False)
+        return result
+
     def focusFirstValidHub(self, startIndex=None):
         indices = self.hubFocusIndexes
         if startIndex is not None:
@@ -2313,6 +2609,8 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         plexapp.util.APP.on('change:path_mapping_indicators', self.setDirty)
         plexapp.util.APP.on('change:hub_season_thumbnails', self.setDirty)
         plexapp.util.APP.on('change:use_watchlist', self.setDirty)
+        plexapp.util.APP.on('change:show_watchlist_on_home', self.setDirty)
+        plexapp.util.APP.on('change:continue_watching_posters', self.setDirty)
         plexapp.util.APP.on('change:hubs_linear', self.onLinearHubsChanged)
         plexapp.util.APP.on('change:hubs_use_new_continue_watching', self.onContinueWatchingModeChanged)
         plexapp.util.APP.on('change:force_pd_mapping', self.setHostsDirty)
@@ -2346,6 +2644,14 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         plexapp.util.APP.off('change:path_mapping_indicators', self.setDirty)
         plexapp.util.APP.off('change:hub_season_thumbnails', self.setDirty)
         plexapp.util.APP.off('change:use_watchlist', self.setDirty)
+        plexapp.util.APP.off('change:show_watchlist_on_home', self.setDirty)
+        plexapp.util.APP.off('change:continue_watching_posters', self.setDirty)
+        if getattr(self, '_spotlightTimer', None):
+            try:
+                self._spotlightTimer.cancel()
+            except Exception:
+                pass
+            self._spotlightTimer = None
         plexapp.util.APP.off('change:hubs_linear', self.onLinearHubsChanged)
         plexapp.util.APP.off('change:hubs_use_new_continue_watching', self.onContinueWatchingModeChanged)
         plexapp.util.APP.off('change:force_pd_mapping', self.setHostsDirty)
@@ -2520,6 +2826,8 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         # belt: any user input ends the post-go_root hold window early
         if self._goRootHoldUntil:
             self._goRootHoldUntil = 0
+        if getattr(self, '_autoFocusHomeHubPending', False) and action != xbmcgui.ACTION_MOUSE_MOVE:
+            self._autoFocusHomeHubPending = False
 
         try:
             if self._skipNextAction:
@@ -2590,18 +2898,28 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
                     self.setFocusId(self.SERVER_BUTTON_ID)
                     return
 
-            if controlID == self.SERVER_BUTTON_ID and action == xbmcgui.ACTION_MOVE_RIGHT:
-                self.setFocusId(self.USER_BUTTON_ID)
-            elif controlID == self.USER_BUTTON_ID and action == xbmcgui.ACTION_MOVE_LEFT:
-                self.setFocusId(self.SERVER_BUTTON_ID)
-            elif controlID == self.SEARCH_BUTTON_ID and action == xbmcgui.ACTION_MOVE_RIGHT:
-                if xbmc.getCondVisibility('Player.HasMedia + Control.IsVisible({0})'.format(self.PLAYER_STATUS_BUTTON_ID)):
-                    self.setFocusId(self.PLAYER_STATUS_BUTTON_ID)
-                else:
+            if getattr(self, 'isModernLayout', False):
+                if controlID in (self.SECTION_LIST_ID, self.SEARCH_BUTTON_ID, self.SERVER_BUTTON_ID,
+                                 self.USER_BUTTON_ID, self.PLAYER_STATUS_BUTTON_ID) and action == xbmcgui.ACTION_MOVE_RIGHT:
+                    self.focusActiveHub()
+                    return
+                if controlID in (self.SEARCH_BUTTON_ID, self.SERVER_BUTTON_ID, self.USER_BUTTON_ID,
+                                 self.PLAYER_STATUS_BUTTON_ID) and action in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
+                    self.setFocusId(self.SECTION_LIST_ID)
+                    return
+            else:
+                if controlID == self.SERVER_BUTTON_ID and action == xbmcgui.ACTION_MOVE_RIGHT:
+                    self.setFocusId(self.USER_BUTTON_ID)
+                elif controlID == self.USER_BUTTON_ID and action == xbmcgui.ACTION_MOVE_LEFT:
                     self.setFocusId(self.SERVER_BUTTON_ID)
-            elif controlID == self.PLAYER_STATUS_BUTTON_ID and action == xbmcgui.ACTION_MOVE_RIGHT:
-                self.setFocusId(self.SERVER_BUTTON_ID)
-            elif 399 < controlID < 500:
+                elif controlID == self.SEARCH_BUTTON_ID and action == xbmcgui.ACTION_MOVE_RIGHT:
+                    if xbmc.getCondVisibility('Player.HasMedia + Control.IsVisible({0})'.format(self.PLAYER_STATUS_BUTTON_ID)):
+                        self.setFocusId(self.PLAYER_STATUS_BUTTON_ID)
+                    else:
+                        self.setFocusId(self.SERVER_BUTTON_ID)
+                elif controlID == self.PLAYER_STATUS_BUTTON_ID and action == xbmcgui.ACTION_MOVE_RIGHT:
+                    self.setFocusId(self.SERVER_BUTTON_ID)
+            if 399 < controlID < 500:
                 if action.getId() in MOVE_SET or action in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
                     _continue = self.checkHubItem(controlID, action=action)
                     if not _continue:
@@ -2740,7 +3058,15 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
             self.lastFocusID = controlID
 
         if 399 < controlID < 500:
+            self._lastHubFocusID = controlID
             self.setProperty('hub.focus', str(self.hubFocusIndexes[controlID - 400]))
+            if getattr(self, 'isModernLayout', False):
+                try:
+                    mli = self.hubControls[controlID - 400].getSelectedItem()
+                    if mli and mli.getProperty('is.end') != '1' and mli.dataSource:
+                        self.updateSpotlightFrom(mli.dataSource)
+                except Exception:
+                    pass
 
         if self.movingSection:
             return
@@ -2749,10 +3075,16 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         self._shuttingDown):
             self.checkSectionItem()
 
-        if xbmc.getCondVisibility('ControlGroup(50).HasFocus(0) + ControlGroup(100).HasFocus(0)'):
-            util.setGlobalBoolProperty('off.sections', '')
-        elif controlID != 250 and xbmc.getCondVisibility('ControlGroup(50).HasFocus(0) + !ControlGroup(100).HasFocus(0)'):
-            util.setGlobalBoolProperty('off.sections', '1')
+        if getattr(self, 'isModernLayout', False):
+            if controlID == self.SECTION_LIST_ID or xbmc.getCondVisibility('ControlGroup(100).HasFocus(0) | ControlGroup(200).HasFocus(0)'):
+                util.setGlobalBoolProperty('off.sections', '')
+            elif 399 < controlID < 500:
+                util.setGlobalBoolProperty('off.sections', '1')
+        else:
+            if xbmc.getCondVisibility('ControlGroup(50).HasFocus(0) + ControlGroup(100).HasFocus(0)'):
+                util.setGlobalBoolProperty('off.sections', '')
+            elif controlID != 250 and xbmc.getCondVisibility('ControlGroup(50).HasFocus(0) + !ControlGroup(100).HasFocus(0)'):
+                util.setGlobalBoolProperty('off.sections', '1')
 
     def goHome(self, **kwargs):
         self.setProperty('hub.focus', '')
@@ -2860,8 +3192,13 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
             if hubs:
                 util.DEBUG_LOG("Home: Setting watchlist hubs dirty")
                 hubs.lastUpdated = time.time() - HUBS_REFRESH_INTERVAL - 1
+            if getattr(self, '_homeWatchlistHub', None) is not None and util.getUserSetting('show_watchlist_on_home', True):
+                task = HomeWatchlistHubTask().setup(watchlist_section, self.homeWatchlistHubCallback)
+                self.tasks.append(task)
+                backgroundthread.BGThreader.addTask(task)
 
     def setThemeDirty(self, *args, **kwargs):
+        self.isModernLayout = util.getSetting('ui_layout', 'modern') != 'classic'
         self._applyTheme = util.getSetting("theme")
 
     def onLinearHubsChanged(self, *args, **kwargs):
@@ -3017,6 +3354,8 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         if mli.dataSource.is_watchlist:
             extra_kwargs['from_watchlist'] = True
             extra_kwargs['external_item'] = True
+            if getattr(control.dataSource, 'hubIdentifier', None) == 'watchlist.all':
+                extra_kwargs['directly_from_watchlist'] = True
 
             if mli.dataSource.TYPE in ("season", "episode"):
                 # we need to change the datasource if someone clicks an episode in a discover hub (watchlist), to go
@@ -3351,7 +3690,7 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
         options = []
         has_prev = False
-        is_watchlist = self.lastSection == watchlist_section
+        is_watchlist = self.lastSection == watchlist_section or getattr(hub, 'is_watchlist', False)
         # Don't allow disabling/adding hubs for watchlist or main CW/On Deck hubs
         if not is_watchlist and hub.hubIdentifier not in ("continueWatching", "home.continue", "home.ondeck"):
             options.append({'key': 'disable_hub', 'display': T(33659, "Disable Hub: {}").format(hub_title)})
@@ -3557,8 +3896,8 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         elif action in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
             stop_moving(reset=True)
 
-        elif action in (xbmcgui.ACTION_MOVE_LEFT, xbmcgui.ACTION_MOVE_RIGHT):
-            direction = "left" if action == xbmcgui.ACTION_MOVE_LEFT else "right"
+        elif action in (xbmcgui.ACTION_MOVE_LEFT, xbmcgui.ACTION_MOVE_RIGHT, xbmcgui.ACTION_MOVE_UP, xbmcgui.ACTION_MOVE_DOWN):
+            direction = "left" if action in (xbmcgui.ACTION_MOVE_LEFT, xbmcgui.ACTION_MOVE_UP) else "right"
             index = self.sectionList.getManagedItemPosition(item)
             last_index = len(self.sectionList) - 1
             next_index = min(max(0, index - 1 if direction == "left" else index + 1), last_index)
@@ -3616,6 +3955,9 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
         if util.addonSettings.dynamicBackgrounds and is_valid_mli:
             self.updateBackgroundFrom(mli.dataSource)
+
+        if getattr(self, 'isModernLayout', False) and is_valid_mli:
+            self.updateSpotlightFrom(mli.dataSource)
 
         if not mli or not mli.getProperty('is.end') or mli.getProperty('is.updating') == '1':
             # round robining
@@ -3744,6 +4086,9 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
             util.DEBUG_LOG('Section changed ({0}): {1}', section.key, repr(section.title))
             self.lastSection = section
+            self.setActiveSectionMeta(section)
+            if getattr(self, 'isModernLayout', False):
+                self.clearSpotlight()
             self.showHubs(section)
 
         # timing issue
@@ -3803,6 +4148,14 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
                         if self.sectionHubs.get(None) is not None:
                             self.showHubs(self.lastSection, update=False)
 
+    def homeWatchlistHubCallback(self, hub):
+        with self.lock:
+            self._homeWatchlistHub = hub
+            on_home = self.lastSection and self.lastSection.key is None
+            if hub and on_home and util.getUserSetting('show_watchlist_on_home', True):
+                if self.sectionHubs.get(None) is not None:
+                    self.showHubs(home_section, update=True)
+
     def updateHubCallback(self, hub, items=None, reselect_pos=None):
         with self.lock:
             # First, find and update the hub in its source section's sectionHubs
@@ -3840,6 +4193,10 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
                             break
                     if hub_source_section:
                         break
+
+            if not hub_source_section and getattr(self, '_homeWatchlistHub', None) == hub:
+                self._homeWatchlistHub = hub
+                hub_source_section = True
 
             if not hub_source_section:
                 util.DEBUG_LOG('Hub {0} not found in any sectionHubs'.format(hub.hubIdentifier))
@@ -3880,7 +4237,11 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         self.sectionHubs = {}
         items = []
 
-        homemli = kodigui.ManagedListItem(T(32332, 'Home'), data_source=home_section)
+        homemli = kodigui.ManagedListItem(
+            T(32332, 'Home'),
+            thumbnailImage='script.plex/home/type/home.png',
+            data_source=home_section,
+        )
         homemli.setProperty('is.home', '1')
         homemli.setProperty('item', '1')
         items.append(homemli)
@@ -3974,6 +4335,9 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
             self.tasks += [PinnedTypeHubsTask().setup(s, self.sectionHubsCallback)
                            for s in sections if isinstance(s, PinnedTypeSection)
                            and not s.server.DEFER_HUBS]
+            self._homeWatchlistHub = None
+            if watchlist_section and util.getUserSetting('show_watchlist_on_home', True):
+                self.tasks.append(HomeWatchlistHubTask().setup(watchlist_section, self.homeWatchlistHubCallback))
             backgroundthread.BGThreader.addTasks(self.tasks)
 
         show_pm_indicator = util.getSetting('path_mapping_indicators')
@@ -4000,11 +4364,13 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
         self.bottomItem = len(items) - 1
 
-        for x in range(len(items), 8):
-            mli = kodigui.ManagedListItem()
-            items.append(mli)
+        if not getattr(self, 'isModernLayout', False):
+            for x in range(len(items), 8):
+                mli = kodigui.ManagedListItem()
+                items.append(mli)
 
         self.lastSection = focus_section or home_section
+        self.setActiveSectionMeta(self.lastSection)
         self.sectionList.reset()
         self.sectionList.addItems(items)
 
@@ -4190,6 +4556,8 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
         if combined_hubs is not None and len(combined_hubs) > 0:
             hubs = combined_hubs
 
+        hubs = self._injectHomeWatchlistHub(hubs, section)
+
         # Append library's name in cross section hubs
         is_home = section.key is None
         linear_hubs = util.getSetting('hubs_linear', False)
@@ -4270,6 +4638,20 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
 
         if not hasContent:
             self.setBoolProperty('no.content', True)
+        elif getattr(self, 'isModernLayout', False):
+            if not self._spotlightKey:
+                for ctrl in self.hubControls:
+                    if ctrl and len(ctrl) > 0:
+                        first_mli = ctrl[0]
+                        if first_mli and first_mli.getProperty('is.end') != '1' and first_mli.dataSource:
+                            self.updateSpotlightFrom(first_mli.dataSource, immediate=True)
+                            if util.addonSettings.dynamicBackgrounds and not self.backgroundSet:
+                                self.updateBackgroundFrom(first_mli.dataSource)
+                            break
+            if getattr(self, '_autoFocusHomeHubPending', False) and section and section.key is None:
+                self._autoFocusHomeHubPending = False
+                if self.getFocusId() in (0, self.SECTION_LIST_ID):
+                    self.focusFirstValidHub(0)
 
         # store last visited hubslist identifier (e.g. section key or None for Home)
         self.lastHubs = hubs.identifier
@@ -4704,6 +5086,8 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
             self.sectionChangeTimeout = None
         elif section.type in ('playlists',):
             self.processCommand(opener.handleOpen(playlists.PlaylistsWindow))
+        elif section.type == 'home' and getattr(self, 'isModernLayout', False):
+            self.focusActiveHub()
 
     def onNewServer(self, **kwargs):
         self.showServers(from_refresh=True)
@@ -4723,8 +5107,11 @@ class HomeWindow(kodigui.BaseWindow, util.CronReceiver, CommonMixin, SpoilersMix
             self.onNewServer()
 
     def onSelectedServerChange(self, **kwargs):
+        if getattr(self, 'isModernLayout', False):
+            self._autoFocusHomeHubPending = True
         if self.serverRefresh():
-            self.setFocusId(self.SECTION_LIST_ID)
+            if not getattr(self, 'isModernLayout', False) or self._autoFocusHomeHubPending:
+                self.setFocusId(self.SECTION_LIST_ID)
             self.changingServer = False
 
     def showServers(self, from_refresh=False, mouse=False):

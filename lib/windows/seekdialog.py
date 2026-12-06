@@ -21,6 +21,7 @@ from lib.kodijsonrpc import builtin
 from lib.util import T
 from lib.language_util import getNativeLanguages
 from lib.osd import markerNeedsOSD
+from lib.templating.modern_skins import get_seek_geometry
 from . import busy
 from . import dropdown
 from . import kodigui
@@ -141,6 +142,10 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
     BAR_Y = 921
     BAR_RIGHT = 1920
     BAR_BOTTOM = 969
+    SELECTION_Y = 896
+    BIF_Y = 752
+    BIG_SEEK_X = -8
+    BIG_SEEK_Y = 917
 
     NAVBAR_BTN_SIZE = 60
 
@@ -206,6 +211,10 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
         self.no_time_no_osd_spoilers = util.getSetting('no_osd_time_spoilers')
         self.clientLikePlex = util.getSetting('player_official')
         self.fastPauseResume = self.clientLikePlex and util.getUserSetting('fast_pause_resume', []) or []
+        self.showOsdOnPause = util.getSetting('show_osd_on_pause', True)
+        self.uiLayout = 'classic' if util.getSetting('ui_layout', 'modern') == 'classic' else 'modern'
+        self.uiTheme = util.getSetting('theme', util.DEF_THEME)
+        self._applySeekGeometry()
 
         self._videoBelowOneHour = False
         self.timeFmtKodi = util.timeFormatKN
@@ -277,6 +286,158 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
     @property
     def player(self):
         return self.handler.player
+
+    def _applySeekGeometry(self, layout=None, theme_name=None):
+        geom = get_seek_geometry(
+            layout or getattr(self, 'uiLayout', 'classic'),
+            theme_name or getattr(self, 'uiTheme', util.DEF_THEME),
+        )
+        self.BAR_X = geom['bar_x']
+        self.SEEK_IMAGE_WIDTH = geom['bar_width']
+        self.BAR_RIGHT = self.BAR_X + self.SEEK_IMAGE_WIDTH
+        self.BAR_Y = geom['bar_y']
+        self.BAR_BOTTOM = geom['bar_bottom']
+        self.SELECTION_Y = geom['selection_y']
+        self.BIF_Y = geom['bif_y']
+        self.BIG_SEEK_X = geom['big_seek_x']
+        self.BIG_SEEK_Y = geom['big_seek_y']
+
+    def _updateCoverArtAndInfoCard(self):
+        v = self.player.video if (self.handler and self.handler.player) else None
+        if not v:
+            return
+        is_show = getattr(v, 'type', '') == 'episode'
+
+        # Poster cover art (season poster -> show poster -> episode thumb for episodes; movie poster for movies)
+        cover_url = ''
+        try:
+            if is_show:
+                src = getattr(v, 'parentThumb', None) or getattr(v, 'grandparentThumb', None) or getattr(v, 'thumb', None)
+            else:
+                src = getattr(v, 'thumb', None)
+            if src and hasattr(src, 'asTranscodedImageURL'):
+                cover_url = src.asTranscodedImageURL(240, 360) or ''
+        except Exception:
+            cover_url = ''
+        self.setProperty('video.coverart', cover_url)
+
+        hide_title = self.getBoolProperty('hide.title')
+        hide_summary = False
+        try:
+            if is_show and self.no_spoilers and not getattr(v, 'isWatched', False):
+                if 'unwatched' in self.no_spoilers and 'hide_summary' in self.no_spoilers:
+                    hide_summary = True
+        except Exception:
+            pass
+
+        if is_show:
+            info_title = getattr(v, 'grandparentTitle', '') or getattr(v, 'title', '') or ''
+            parts = []
+            pidx = getattr(v, 'parentIndex', None)
+            idx = getattr(v, 'index', None)
+            if pidx and idx:
+                parts.append(u'{0} \u2022 {1}'.format(T(32310, 'S').format(pidx), T(32311, 'E').format(idx)))
+            if not hide_title and getattr(v, 'title', None):
+                parts.append(v.title)
+            info_subtitle = u' \u2014 '.join(parts)
+        else:
+            info_title = getattr(v, 'title', '') or self.title or ''
+            info_subtitle = getattr(v, 'tagline', '') or ''
+
+        content_rating = str(getattr(v, 'contentRating', '') or '')
+
+        # Play method badge
+        if self.isDirectPlay:
+            play_method = T(36022, 'Direct Play')
+        else:
+            meta = getattr(self.handler.player.playerObject, 'metadata', None) if (self.handler and self.handler.player and self.handler.player.playerObject) else None
+            if meta and getattr(meta, 'isDirectStream', False):
+                play_method = T(36024, 'Direct Stream')
+            else:
+                play_method = T(36023, 'Transcode')
+
+        meta_parts = []
+        air_date = getattr(v, 'originallyAvailableAt', None)
+        year = getattr(v, 'year', None)
+        if is_show and air_date:
+            try:
+                meta_parts.append(air_date.asDatetime('%b %d, %Y'))
+            except Exception:
+                if year:
+                    meta_parts.append(str(year))
+        elif year:
+            meta_parts.append(str(year))
+
+        if self.duration and self.duration > 1:
+            meta_parts.append(util.durationToText(self.duration))
+
+        try:
+            mc = getattr(v, 'mediaChoice', None)
+            media = getattr(mc, 'media', None) if mc else None
+            if media:
+                res = getattr(media, 'videoResolution', None)
+                if res:
+                    res_str = str(res).upper()
+                    if res_str.isdigit():
+                        res_str += 'p'
+                    meta_parts.append(res_str)
+                vcodec = getattr(media, 'videoCodec', None)
+                if vcodec:
+                    meta_parts.append(str(vcodec).upper())
+                acodec = getattr(media, 'audioCodec', None)
+                ach = getattr(media, 'audioChannels', None)
+                if acodec:
+                    a_str = str(acodec).upper()
+                    if ach:
+                        ch_map = {'1': '1.0', '2': '2.0', '3': '2.1', '4': '4.0', '5': '5.0', '6': '5.1', '7': '6.1', '8': '7.1'}
+                        ach_str = ch_map.get(str(ach), str(ach))
+                        a_str = u'{} {}'.format(a_str, ach_str)
+                    meta_parts.append(a_str)
+        except Exception:
+            pass
+
+        summary = '' if hide_summary else (getattr(v, 'summary', '') or '')
+        if summary:
+            summary = summary.replace('\r\n', ' ').replace('\n', ' ').strip()
+
+        self.setProperty('info.title', info_title)
+        self.setProperty('info.subtitle', info_subtitle)
+        self.setProperty('info.content_rating', content_rating)
+        self.setProperty('info.play_method', play_method)
+        self.setProperty('info.meta', u'  \u2022  '.join(meta_parts))
+        self.setProperty('info.summary', summary)
+        self._updateCurrentChapterLabel()
+
+    def _updateCurrentChapterLabel(self, offset=None):
+        chapters = getattr(self, 'chapters', None) or []
+        if not chapters:
+            self.setProperty('info.chapter', '')
+            return
+        pos = offset if offset is not None else self.trueOffset()
+        label = ''
+        for idx, ch in enumerate(chapters):
+            try:
+                start = ch.startTime() if hasattr(ch, 'startTime') else int(getattr(ch, 'startTimeOffset', 0) or 0)
+            except Exception:
+                continue
+            if pos >= start:
+                label = getattr(ch, 'tag', None) or T(33607, 'Chapter {}').format(idx + 1)
+            else:
+                break
+        self.setProperty('info.chapter', label)
+
+    def toggleInfoCard(self):
+        if self.getBoolProperty('show.info_card'):
+            self.hideInfoCard()
+        else:
+            if self.osdVisible():
+                self.hideOSD()
+            self._updateCoverArtAndInfoCard()
+            self.setProperty('show.info_card', '1')
+
+    def hideInfoCard(self):
+        if self.getBoolProperty('show.info_card'):
+            self.setProperty('show.info_card', '')
 
     def timelineResponseCallback(self, **kwargs):
         if self._timelineServer is None:
@@ -713,9 +874,25 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                         self.seekMouse(action, without_osd=controlID == self.NO_OSD_BUTTON_ID, preview=True)
                         return
 
+                if action == getattr(xbmcgui, 'ACTION_SHOW_INFO', 11):
+                    self.toggleInfoCard()
+                    return
+
+                # Idempotent dedicated Play / Pause keys for TV remote ergonomics
+                if action == xbmcgui.ACTION_PAUSE and self.player.playState == self.player.STATE_PAUSED:
+                    if getattr(self, 'showOsdOnPause', False) and not self.osdVisible():
+                        self.showOSD()
+                    return
+                if action == xbmcgui.ACTION_PLAYER_PLAY and self.player.playState == self.player.STATE_PLAYING:
+                    self.hideInfoCard()
+                    if self.osdVisible():
+                        self.hideOSD()
+                    return
+
                 if action in (xbmcgui.ACTION_PAUSE, xbmcgui.ACTION_PLAYER_PLAY, xbmcgui.ACTION_PLAYER_PLAYPAUSE) and \
                         self.player.playState == self.player.STATE_PLAYING:
-                    self.hideOSD()
+                    if not (action in (xbmcgui.ACTION_PAUSE, xbmcgui.ACTION_PLAYER_PLAYPAUSE) and getattr(self, 'showOsdOnPause', False)):
+                        self.hideOSD()
 
                 if action == xbmcgui.ACTION_CONTEXT_MENU or (self.getProperty('show.PPI') and action in (xbmcgui.ACTION_MOVE_LEFT, xbmcgui.ACTION_MOVE_RIGHT)):
                     if self.getProperty('show.PPI') and not self._playerDebugActive and not self._playerNativePPIActive:
@@ -924,6 +1101,9 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
 
                 if action in cancelActions + (xbmcgui.ACTION_SELECT_ITEM,):
                     if action in cancelActions:
+                        if self.getBoolProperty('show.info_card'):
+                            self.hideInfoCard()
+                            return
                         if self.getProperty('show.PPI'):
                             self.hidePPIDialog()
                             self.hideOSD()
@@ -1014,8 +1194,9 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                 offset = self.bigSeekChanged if self.showChapters else self.selectedOffset
                 self.updateProgress(set_to_current=False, offset=offset)
 
-                # immediately seek bigSeek after click
-                self._performSeek(offset=offset)
+                # immediately seek bigSeek after click; selecting a chapter resumes playback even if paused
+                self._performSeek(offset=offset, resume_if_paused=bool(self.showChapters))
+                self.setProperty('show.chapters', '')
                 self.hideOSD(skipMarkerFocus=True)
 
             else:
@@ -1023,6 +1204,8 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                 self.updateProgress()
 
         elif controlID == self.BIG_SEEK_LIST_ID:
+            if self.showChapters:
+                self.setProperty('show.chapters', '1')
             self.setBigSeekShift()
             self.updateBigSeek(changed=False)
 
@@ -1382,10 +1565,10 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
         except:
             util.ERROR()
 
-    def _performSeek(self, offset=None):
+    def _performSeek(self, offset=None, resume_if_paused=False):
         self._lastSkipDirection = None
         self._forcedLastSkipAmount = None
-        self.doSeek(offset=offset)
+        self.doSeek(offset=offset, resume_if_paused=resume_if_paused)
 
     def handleDialog(self, func):
         self.hasDialog = True
@@ -1785,10 +1968,10 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
             return
 
         self.bigSeekOffset = self.selectedOffset - closest.dataSource
-        pxOffset = int(self.bigSeekOffset / float(self.duration) * 1920)
+        pxOffset = int(self.bigSeekOffset / float(self.duration) * self.SEEK_IMAGE_WIDTH)
 
         if not self.showChapters:
-            self.bigSeekGroupControl.setPosition(-8 + pxOffset, 917)
+            self.bigSeekGroupControl.setPosition(self.BIG_SEEK_X + pxOffset, self.BIG_SEEK_Y)
         self.bigSeekControl.selectItem(closest.pos())
 
         self._seeking = True
@@ -1872,13 +2055,14 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
 
         self.setBoolProperty('direct.play', self.isDirectPlay)
 
-        if not self.getProperty('nav.playlist') and self.getProperty('nav.quick_subtitles'):
-            # offset the subtitle button
-            self.getControl(self.SUBTITLE_BUTTON_ID).setPosition(30, 0)
+        if getattr(self, 'uiLayout', 'classic') != 'modern':
+            if not self.getProperty('nav.playlist') and self.getProperty('nav.quick_subtitles'):
+                # offset the subtitle button
+                self.getControl(self.SUBTITLE_BUTTON_ID).setPosition(30, 0)
 
-        if not self.getProperty('nav.prevnext'):
-            if self.getProperty('nav.ffwdrwd'):
-                self.getControl(self.SKIP_BACK_BUTTON_ID).setPosition(30, 0)
+            if not self.getProperty('nav.prevnext'):
+                if self.getProperty('nav.ffwdrwd'):
+                    self.getControl(self.SKIP_BACK_BUTTON_ID).setPosition(30, 0)
 
         pq = self.handler.playlist
         if pq:
@@ -1894,6 +2078,7 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                                '')
 
         self.updateCurrent()
+        self._updateCoverArtAndInfoCard()
 
     def updateChapters(self):
         items = []
@@ -2004,7 +2189,10 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
         if util.addonSettings.playerShowBuffer and self.isDirectPlay and util.KODI_VERSION_MAJOR > 18:
             cache_w = int(xbmc.getInfoLabel("Player.ProgressCache")) * self.SEEK_IMAGE_WIDTH // 100
             w = w or self.positionControl.getWidth()
-            self.cacheControl.setWidth(max(cache_w, w+5))
+            self.cacheControl.setWidth(min(self.SEEK_IMAGE_WIDTH, max(cache_w, w + 5)))
+
+        if self.getBoolProperty('show.info_card'):
+            self._updateCurrentChapterLabel(atOffset if atOffset is not None else self.trueOffset())
 
         if self.isTranscoded:
             to = atOffset if atOffset is not None else self.trueOffset()
@@ -2025,7 +2213,7 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
     def hasMoreParts(self):
         return self.player and self.player.playerObject and self.player.playerObject.hasMoreParts()
 
-    def doSeek(self, offset=None, settings_changed=False, skip_alt_seek_fix=False):
+    def doSeek(self, offset=None, settings_changed=False, skip_alt_seek_fix=False, resume_if_paused=False):
         self._applyingSeek = True
         self._ignoreInput = settings_changed
         offset = self.selectedOffset if offset is None else offset
@@ -2037,7 +2225,8 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
         self.updateProgress(offset=offset)
 
         try:
-            self.handler.seek(offset, settings_changed=settings_changed, skip_alt_seek_fix=skip_alt_seek_fix)
+            self.handler.seek(offset, settings_changed=settings_changed, skip_alt_seek_fix=skip_alt_seek_fix,
+                              resume_if_paused=resume_if_paused)
         finally:
             self.resetSeeking()
 
@@ -2128,11 +2317,11 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
 
         bifx = (w - int(ratio * 324)) + self.BAR_X
         # bifx = w
-        self.selectionIndicator.setPosition(w, 896)
+        self.selectionIndicator.setPosition(self.BAR_X + w, self.SELECTION_Y)
         if w < 51:
             self.selectionBox.setPosition(-50 + (50 - w), 0)
-        elif w > 1869:
-            self.selectionBox.setPosition(-100 + (1920 - w), 0)
+        elif w > (self.SEEK_IMAGE_WIDTH - 51):
+            self.selectionBox.setPosition(-100 + (self.SEEK_IMAGE_WIDTH - w), 0)
         else:
             self.selectionBox.setPosition(-50, 0)
 
@@ -2158,7 +2347,7 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                                                                            *PlaylistDialog.LI_AR16X9_THUMB_DIM,
                                                                            **{"blur": util.addonSettings.episodeNoSpoilerBlur})
                 self.setProperty('bif.image', bifUrl)
-                self.bifImageControl.setPosition(bifx, 752)
+                self.bifImageControl.setPosition(bifx, self.BIF_Y)
 
         self.seekbarControl.setPosition(0, self.seekbarControl.getPosition()[1])
         if set_to_current:
@@ -2315,6 +2504,9 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
             self.seekBehind()
 
         self.pausedAt = None
+        self.hideInfoCard()
+        if getattr(self, 'showOsdOnPause', False) and self.osdVisible():
+            self.hideOSD()
 
     def onAVChange(self):
         util.DEBUG_LOG("SeekDialog: OnAVChange: DPO: {0}, offset: {1}", self.DPPlayerOffset, self.offset)
@@ -2359,6 +2551,9 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
             return
 
         self.pausedAt = time.time()
+        if getattr(self, 'showOsdOnPause', False) and not self._closing:
+            self.hideInfoCard()
+            self.showOSD()
 
     def onPlayBackSeek(self, stime, offset):
         util.DEBUG_LOG("SeekDialog: OnPlaybackSeek: {0}, {1}", stime, offset)
@@ -2733,7 +2928,9 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                 util.DEBUG_LOG('SeekDialog: Possible stuck busy dialog - closing')
                 xbmc.executebuiltin('Dialog.Close(busydialog,1)')
 
-            if not self.hasDialog and not self.playlistDialogVisible and self.osdVisible():
+            if (not self.hasDialog and not self.playlistDialogVisible and self.osdVisible()
+                    and not (getattr(self, 'showOsdOnPause', False)
+                             and self.player.playState == self.player.STATE_PAUSED)):
                 t = time.time()
                 # with a customizable OSD hide timeout, OSD hide timeout might happen before autoSeekTimeout;
                 # in case we're still waiting for a seek, postpone OSD hiding
@@ -2802,6 +2999,7 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
         util.setGlobalProperty('osd_active', '1' if active else '')
 
     def showOSD(self, focusButton=True):
+        self.hideInfoCard()
         self.setProperty('show.OSD', '1')
         self._updateOSDSignal()
         xbmc.executebuiltin('Dialog.Close(videoosd,true)')
@@ -2814,6 +3012,7 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
     def hideOSD(self, skipMarkerFocus=False, closing=False):
         util.DEBUG_LOG("SeekDialog: HideOSD: {}, {}", skipMarkerFocus, closing)
         self.setProperty('show.OSD', '')
+        self.setProperty('show.chapters', '')
         if closing:
             self._closing = True
             util.setGlobalProperty('osd_active', '')

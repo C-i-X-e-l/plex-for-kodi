@@ -3360,3 +3360,128 @@ msgstr ""
 msgctxt "#35050"
 msgid "Plex is temporarily limiting Watchlist requests. Try again in {} seconds."
 msgstr ""
+
+msgctxt "#36000"
+msgid "UI Layout"
+msgstr ""
+
+msgctxt "#36001"
+msgid "Switch between the Modern (Vertical) TV layout (left collapsible sidebar, spotlight hero, floating OSD) and the original Classic PM4K layout."
+msgstr ""
+
+msgctxt "#36002"
+msgid "Modern (Vertical)"
+msgstr ""
+
+msgctxt "#36003"
+msgid "Classic PM4K"
+msgstr ""
+
+msgctxt "#36004"
+msgid "Solaris"
+msgstr ""
+
+msgctxt "#36005"
+msgid "Ambient Chroma"
+msgstr ""
+
+msgctxt "#36006"
+msgid "Cinema Noir"
+msgstr ""
+
+msgctxt "#36007"
+msgid "Neon Horizon"
+msgstr ""
+
+msgctxt "#36008"
+msgid "Liquid Glass"
+msgstr ""
+
+msgctxt "#36009"
+msgid "Place Search at top of sidebar"
+msgstr ""
+
+msgctxt "#36010"
+msgid "Places the Search shortcut above Home at the top of the left sidebar while keeping Home as the initial selection."
+msgstr ""
+
+msgctxt "#36011"
+msgid "Show Watchlist row on Home"
+msgstr ""
+
+msgctxt "#36012"
+msgid "Display your Plex Watchlist as a hub row on the Home screen after video hubs and ahead of music hubs."
+msgstr ""
+
+msgctxt "#36013"
+msgid "Overlay Cover Art"
+msgstr ""
+
+msgctxt "#36014"
+msgid "Show poster artwork in the video player OSD and Now Playing Info card."
+msgstr ""
+
+msgctxt "#36015"
+msgid "Off"
+msgstr ""
+
+msgctxt "#36016"
+msgid "Small"
+msgstr ""
+
+msgctxt "#36017"
+msgid "Medium"
+msgstr ""
+
+msgctxt "#36018"
+msgid "Large"
+msgstr ""
+
+msgctxt "#36019"
+msgid "Show controls on pause"
+msgstr ""
+
+msgctxt "#36020"
+msgid "Automatically show the video player OSD when pausing playback and hide the OSD and Info card when resuming."
+msgstr ""
+
+msgctxt "#36021"
+msgid "Now Playing"
+msgstr ""
+
+msgctxt "#36022"
+msgid "Direct Play"
+msgstr ""
+
+msgctxt "#36023"
+msgid "Transcode"
+msgstr ""
+
+msgctxt "#36024"
+msgid "Direct Stream"
+msgstr ""
+
+msgctxt "#36025"
+msgid "Ends at"
+msgstr ""
+
+msgctxt "#36026"
+msgid "Use posters on Continue Watching"
+msgstr ""
+
+msgctxt "#36027"
+msgid "Show vertical show/movie posters on Continue Watching instead of 16:9 artwork. Auto enables posters in Modern (Vertical) layout and keeps native 16:9 thumbnails in Classic PM4K."
+msgstr ""
+
+msgctxt "#36028"
+msgid "Auto (Modern default)"
+msgstr ""
+
+msgctxt "#36029"
+msgid "Always"
+msgstr ""
+
+msgctxt "#36030"
+msgid "Never (16:9 thumbnails)"
+msgstr ""
+

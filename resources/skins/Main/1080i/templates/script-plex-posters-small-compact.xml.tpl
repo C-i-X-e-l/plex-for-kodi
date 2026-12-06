@@ -10,7 +10,7 @@
     <width>1920</width>
     <height>{{ vscale(135) }}</height>
     <texture>script.plex/white-square.png</texture>
-    <colordiffuse>C0000000</colordiffuse>
+    <colordiffuse>{{ theme.colors.header_scrim }}</colordiffuse>
 </control>
 {% endblock %}
 {% block content %}
@@ -81,14 +81,14 @@
                             <posy>0</posy>
                             <width>162</width>
                             <height>{{ vscale(239) }}</height>
-                            <texture>$INFO[ListItem.Property(thumb.fallback)]</texture>
+                            <texture{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Property(thumb.fallback)]</texture>
                         </control>
                         <control type="image">
                             <posx>0</posx>
                             <posy>0</posy>
                             <width>162</width>
                             <height>{{ vscale(239) }}</height>
-                            <texture background="true">$INFO[ListItem.Thumb]</texture>
+                            <texture background="true"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Thumb]</texture>
                             <aspectratio>scale</aspectratio>
                         </control>
                         <control type="group">
@@ -101,7 +101,7 @@
                                 <width>162</width>
                                 <height>{{ vscale(10) }}</height>
                                 <texture>script.plex/white-square.png</texture>
-                                <colordiffuse>C0000000</colordiffuse>
+                                <colordiffuse>{{ theme.colors.progress_track }}</colordiffuse>
                             </control>
                             <control type="image">
                                 <posx>0</posx>
@@ -109,7 +109,7 @@
                                 <width>162</width>
                                 <height>{{ vscale(8) }}</height>
                                 <texture>$INFO[ListItem.Property(progress)]</texture>
-                                <colordiffuse>FFCC7B19</colordiffuse>
+                                <colordiffuse>{{ theme.colors.progress }}</colordiffuse>
                             </control>
                         </control>
                         {% include "includes/watched_indicator.xml.tpl" with xoff=162 & uw_size=29 & with_count=True & scale="small" %}
@@ -128,6 +128,16 @@
                         <animation effect="zoom" start="105" end="100" time="100" center="127,{{ vscale(185) }}" reversible="false">UnFocus</animation>
                         <posx>0</posx>
                         <posy>0</posy>
+                        {% if core.layout == "modern" %}
+                        <control type="image">
+                            <visible>Control.HasFocus(101)</visible>
+                            <posx>-15</posx>
+                            <posy>{{ vscale(-15) }}</posy>
+                            <width>202</width>
+                            <height>{{ vscale(279) }}</height>
+                            <texture border="42">{{ theme.modern.assets.focus_frame }}</texture>
+                        </control>
+                        {% else %}
                         <control type="image">
                             <visible>Control.HasFocus(101)</visible>
                             <posx>-40</posx>
@@ -136,6 +146,7 @@
                             <height>{{ vscale(316) }}</height>
                             <texture border="42">script.plex/drop-shadow.png</texture>
                         </control>
+                        {% endif %}
                         <control type="group">
                             <posx>5</posx>
                             <posy>5</posy>
@@ -144,14 +155,14 @@
                                 <posy>0</posy>
                                 <width>162</width>
                                 <height>{{ vscale(239) }}</height>
-                                <texture>$INFO[ListItem.Property(thumb.fallback)]</texture>
+                                <texture{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Property(thumb.fallback)]</texture>
                             </control>
                             <control type="image">
                                 <posx>0</posx>
                                 <posy>0</posy>
                                 <width>162</width>
                                 <height>{{ vscale(239) }}</height>
-                                <texture background="true">$INFO[ListItem.Thumb]</texture>
+                                <texture background="true"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Thumb]</texture>
                                 <aspectratio>scale</aspectratio>
                             </control>
                             <control type="group">
@@ -164,7 +175,7 @@
                                     <width>162</width>
                                     <height>{{ vscale(10) }}</height>
                                     <texture>script.plex/white-square.png</texture>
-                                    <colordiffuse>C0000000</colordiffuse>
+                                    <colordiffuse>{{ theme.colors.progress_track }}</colordiffuse>
                                 </control>
                                 <control type="image">
                                     <posx>0</posx>
@@ -172,12 +183,13 @@
                                     <width>162</width>
                                     <height>{{ vscale(8) }}</height>
                                     <texture>$INFO[ListItem.Property(progress)]</texture>
-                                    <colordiffuse>FFCC7B19</colordiffuse>
+                                    <colordiffuse>{{ theme.colors.progress }}</colordiffuse>
                                 </control>
                             </control>
                             {% include "includes/watched_indicator.xml.tpl" with xoff=162 & uw_size=29 & with_count=True & scale="small" %}
                             <!-- Title/year labels intentionally removed to hide text under posters -->
                         </control>
+                        {% if core.layout != "modern" %}
                         <control type="image">
                             <visible>Control.HasFocus(101)</visible>
                             <posx>0</posx>
@@ -186,6 +198,7 @@
                             <height>{{ vscale(249) }}</height>
                             <texture border="10">script.plex/home/selected.png</texture>
                         </control>
+                        {% endif %}
                     </control>
                 </control>
             </focusedlayout>
@@ -240,7 +253,7 @@
                         <font>font10</font>
                         <align>center</align>
                         <aligny>center</aligny>
-                        <textcolor>FFE5A00D</textcolor>
+                        <textcolor>{{ theme.colors.accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -276,7 +289,7 @@
                         <font>font10</font>
                         <align>center</align>
                         <aligny>center</aligny>
-                        <textcolor>FFE5A00D</textcolor>
+                        <textcolor>{{ theme.colors.accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -291,7 +304,7 @@
                         <posy>0</posy>
                         <width>34</width>
                         <height>{{ vscale(34) }}</height>
-                        <colordiffuse>FFE5A00D</colordiffuse>
+                        <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                         <texture border="12">script.plex/white-outline-rounded.png</texture>
                     </control>
                 </control>
@@ -310,7 +323,7 @@
     <animation effect="zoom" time="200" start="1860,{{ vscale(150) }},12,910" end="1860,16,12,1055" tween="quadratic" easing="out" condition="Integer.IsGreater(Container(101).ListItem.Property(index),9) + String.IsEmpty(Window.Property(content.filling))">Conditional</animation>
     <texturesliderbackground colordiffuse="40000000" border="5">script.plex/white-square-rounded.png</texturesliderbackground>
     <texturesliderbar colordiffuse="77FFFFFF" border="5">script.plex/white-square-rounded.png</texturesliderbar>
-    <texturesliderbarfocus colordiffuse="FFE5A00D" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
+    <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
     <textureslidernib>-</textureslidernib>
     <textureslidernibfocus>-</textureslidernibfocus>
     <pulseonselect>false</pulseonselect>

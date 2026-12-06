@@ -1,6 +1,22 @@
 {% extends "base.xml.tpl" %}
 {% block headers %}<defaultcontrol>300</defaultcontrol>{% endblock %}
 {% block controls %}
+{% if core.layout == "modern" %}
+<control type="image">
+    <posx>0</posx>
+    <posy>0</posy>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="{{ theme.colors.bg }}">script.plex/white-square.png</texture>
+</control>
+<control type="image">
+    <posx>0</posx>
+    <posy>0</posy>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="{{ theme.colors.scrim }}">script.plex/modern/scrims/spotlight-scrim.png</texture>
+</control>
+{% else %}
 <control type="image">
     <posx>0</posx>
     <posy>0</posy>
@@ -8,6 +24,7 @@
     <height>1080</height>
     <texture>script.plex/home/background-fallback.png</texture>
 </control>
+{% endif %}
 
 <control type="group">
     <animation effect="slide" end="-582,0" time="200" tween="quadratic" easing="out" condition="Control.HasFocus(125)">Conditional</animation>
@@ -111,6 +128,57 @@
             <focusedlayout height="{{ vscale(75) }}">
                 <control type="group">
                     <visible>ControlGroup(50).HasFocus(0)</visible>
+                    {% if core.layout == "modern" %}
+                    <control type="image">
+                        <visible>Control.HasFocus(75)</visible>
+                        <posx>40</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <width>510</width>
+                        <height>{{ vscale(75) }}</height>
+                        <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+                    </control>
+                    <control type="image">
+                        <visible>!Control.HasFocus(75)</visible>
+                        <posx>40</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <width>510</width>
+                        <height>{{ vscale(75) }}</height>
+                        <texture border="24">{{ theme.modern.assets.sidebar_selected }}</texture>
+                    </control>
+                    <control type="image">
+                        <visible>!Control.HasFocus(75)</visible>
+                        <posx>512</posx>
+                        <posy>{{ vscale(66) }}</posy>
+                        <width>16</width>
+                        <height>{{ vscale(23) }}</height>
+                        <texture>script.plex/settings/expanded.png</texture>
+                        <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
+                    </control>
+                    <control type="label">
+                        <visible>Control.HasFocus(75)</visible>
+                        <posx>88</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <width>414</width>
+                        <height>{{ vscale(75) }}</height>
+                        <font>font12</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <textcolor>{{ theme.colors.sidebar_text_active }}</textcolor>
+                        <label>$INFO[ListItem.Label]</label>
+                    </control>
+                    <control type="label">
+                        <visible>!Control.HasFocus(75)</visible>
+                        <posx>88</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <width>414</width>
+                        <height>{{ vscale(75) }}</height>
+                        <font>font12</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <textcolor>{{ theme.colors.text }}</textcolor>
+                        <label>$INFO[ListItem.Label]</label>
+                    </control>
+                    {% else %}
                     <control type="image">
                         <posx>0</posx>
                         <posy>0</posy>
@@ -124,7 +192,7 @@
                         <posy>{{ vscale(40) }}</posy>
                         <width>510</width>
                         <height>{{ vscale(75) }}</height>
-                        <texture colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texture>
+                        <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texture>
                     </control>
                     <control type="image">
                         <visible>!Control.HasFocus(75)</visible>
@@ -132,7 +200,7 @@
                         <posy>{{ vscale(40) }}</posy>
                         <width>510</width>
                         <height>{{ vscale(75) }}</height>
-                        <texture colordiffuse="FFCC7B19" border="10">script.plex/white-square-rounded.png</texture>
+                        <texture colordiffuse="{{ theme.colors.accent_secondary }}" border="10">script.plex/white-square-rounded.png</texture>
                     </control>
                     <control type="image">
                         <visible>!Control.HasFocus(75)</visible>
@@ -141,7 +209,7 @@
                         <width>16</width>
                         <height>{{ vscale(23) }}</height>
                         <texture>script.plex/settings/expanded.png</texture>
-                        <colordiffuse>FF000000</colordiffuse>
+                        <colordiffuse>{{ theme.colors.text_on_accent }}</colordiffuse>
                     </control>
                     <control type="label">
                         <posx>88</posx>
@@ -151,9 +219,10 @@
                         <font>font12</font>
                         <align>left</align>
                         <aligny>center</aligny>
-                        <textcolor>FF000000</textcolor>
+                        <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
+                    {% endif %}
                 </control>
                 <control type="label">
                     <visible>!ControlGroup(50).HasFocus(0)</visible>
@@ -245,6 +314,91 @@
             <focusedlayout height="{{ vscale(75) }}">
                 <control type="group">
                     <visible>Control.HasFocus(100) | Control.HasFocus(125)</visible>
+                    {% if core.layout == "modern" %}
+                    <control type="image">
+                        <visible>!Control.HasFocus(125)</visible>
+                        <posx>40</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <width>696</width>
+                        <height>{{ vscale(75) }}</height>
+                        <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+                    </control>
+                    <control type="image">
+                        <visible>Control.HasFocus(125)</visible>
+                        <posx>40</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <width>696</width>
+                        <height>{{ vscale(75) }}</height>
+                        <texture border="24">{{ theme.modern.assets.sidebar_selected }}</texture>
+                    </control>
+                    <control type="image">
+                        <visible>Control.HasFocus(125)</visible>
+                        <posx>698</posx>
+                        <posy>{{ vscale(66) }}</posy>
+                        <width>16</width>
+                        <height>{{ vscale(23) }}</height>
+                        <texture>script.plex/settings/expanded.png</texture>
+                        <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
+                    </control>
+                    <control type="group">
+                        <visible>!Control.HasFocus(125)</visible>
+                        <posx>88</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <control type="label">
+                            <posx>0</posx>
+                            <posy>0</posy>
+                            <width>500</width>
+                            <height>{{ vscale(75) }}</height>
+                            <font>font12</font>
+                            <align>left</align>
+                            <aligny>center</aligny>
+                            <textcolor>{{ theme.colors.sidebar_text_active }}</textcolor>
+                            <scroll>true</scroll>
+                            <label>$INFO[ListItem.Label]</label>
+                        </control>
+                        <control type="label">
+                            <posx>200</posx>
+                            <posy>0</posy>
+                            <width>400</width>
+                            <height>{{ vscale(75) }}</height>
+                            <font>font12</font>
+                            <align>right</align>
+                            <aligny>center</aligny>
+                            <textcolor>{{ theme.colors.sidebar_text_active }}</textcolor>
+                            <scroll>true</scroll>
+                            <label>$INFO[ListItem.Label2]</label>
+                        </control>
+                    </control>
+                    <control type="group">
+                        <visible>Control.HasFocus(125)</visible>
+                        <posx>88</posx>
+                        <posy>{{ vscale(40) }}</posy>
+                        <control type="label">
+                            <posx>0</posx>
+                            <posy>0</posy>
+                            <width>500</width>
+                            <height>{{ vscale(75) }}</height>
+                            <font>font12</font>
+                            <align>left</align>
+                            <aligny>center</aligny>
+                            <textcolor>{{ theme.colors.text }}</textcolor>
+                            <scroll>true</scroll>
+                            <label>$INFO[ListItem.Label]</label>
+                        </control>
+                        <control type="label">
+                            <posx>200</posx>
+                            <posy>0</posy>
+                            <width>400</width>
+                            <height>{{ vscale(75) }}</height>
+                            <font>font12</font>
+                            <align>right</align>
+                            <aligny>center</aligny>
+                            <textcolor>{{ theme.colors.text }}</textcolor>
+                            <scroll>true</scroll>
+                            <label>$INFO[ListItem.Label2]</label>
+                        </control>
+                    </control>
+                    {% else %}
                     <control type="image">
                         <posx>0</posx>
                         <posy>0</posy>
@@ -258,7 +412,7 @@
                         <posy>{{ vscale(40) }}</posy>
                         <width>696</width>
                         <height>{{ vscale(75) }}</height>
-                        <texture colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texture>
+                        <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texture>
                     </control>
                     <control type="image">
                         <visible>Control.HasFocus(125)</visible>
@@ -266,7 +420,7 @@
                         <posy>{{ vscale(40) }}</posy>
                         <width>696</width>
                         <height>{{ vscale(75) }}</height>
-                        <texture colordiffuse="FFCC7B19" border="10">script.plex/white-square-rounded.png</texture>
+                        <texture colordiffuse="{{ theme.colors.accent_secondary }}" border="10">script.plex/white-square-rounded.png</texture>
                     </control>
                     <control type="image">
                         <visible>Control.HasFocus(125)</visible>
@@ -275,7 +429,7 @@
                         <width>16</width>
                         <height>{{ vscale(23) }}</height>
                         <texture>script.plex/settings/expanded.png</texture>
-                        <colordiffuse>FF000000</colordiffuse>
+                        <colordiffuse>{{ theme.colors.text_on_accent }}</colordiffuse>
                     </control>
                     <control type="group">
                         <posx>88</posx>
@@ -288,7 +442,7 @@
                             <font>font12</font>
                             <align>left</align>
                             <aligny>center</aligny>
-                            <textcolor>FF000000</textcolor>
+                            <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                             <scroll>true</scroll>
                             <label>$INFO[ListItem.Label]</label>
                         </control>
@@ -300,11 +454,12 @@
                             <font>font12</font>
                             <align>right</align>
                             <aligny>center</aligny>
-                            <textcolor>FF000000</textcolor>
+                            <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                             <scroll>true</scroll>
                             <label>$INFO[ListItem.Label2]</label>
                         </control>
                     </control>
+                    {% endif %}
                 </control>
                 <control type="group">
                     <visible>!Control.HasFocus(100) + !Control.HasFocus(125)</visible>
@@ -375,7 +530,7 @@
             <visible>true</visible>
             <texturesliderbackground colordiffuse="66000000" border="4">script.plex/white-square-rounded-4r.png</texturesliderbackground>
             <texturesliderbar colordiffuse="66FFFFFF" border="4">script.plex/white-square-rounded-4r.png</texturesliderbar>
-            <texturesliderbarfocus colordiffuse="FFE5A00D" border="4">script.plex/white-square-rounded-4r.png</texturesliderbarfocus>
+            <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="4">script.plex/white-square-rounded-4r.png</texturesliderbarfocus>
             <textureslidernib>-</textureslidernib>
             <textureslidernibfocus>-</textureslidernibfocus>
             <pulseonselect>false</pulseonselect>
@@ -435,6 +590,15 @@
                 </control>
             </itemlayout>
             <focusedlayout height="{{ vscale(75) }}">
+                {% if core.layout == "modern" %}
+                <control type="image">
+                    <posx>40</posx>
+                    <posy>{{ vscale(40) }}</posy>
+                    <width>690</width>
+                    <height>{{ vscale(75) }}</height>
+                    <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+                </control>
+                {% else %}
                 <control type="image">
                     <posx>0</posx>
                     <posy>0</posy>
@@ -447,8 +611,9 @@
                     <posy>{{ vscale(40) }}</posy>
                     <width>690</width>
                     <height>{{ vscale(75) }}</height>
-                    <texture colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texture>
+                    <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texture>
                 </control>
+                {% endif %}
                 <control type="group">
                     <posx>88</posx>
                     <posy>{{ vscale(40) }}</posy>
@@ -460,7 +625,7 @@
                         <font>font12</font>
                         <align>left</align>
                         <aligny>center</aligny>
-                        <textcolor>FF000000</textcolor>
+                        <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}{{ theme.colors.text_on_accent }}{% endif %}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -488,7 +653,7 @@
             <visible>true</visible>
             <texturesliderbackground colordiffuse="66000000" border="4">script.plex/white-square-rounded-4r.png</texturesliderbackground>
             <texturesliderbar colordiffuse="66FFFFFF" border="4">script.plex/white-square-rounded-4r.png</texturesliderbar>
-            <texturesliderbarfocus colordiffuse="FFE5A00D" border="4">script.plex/white-square-rounded-4r.png</texturesliderbarfocus>
+            <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="4">script.plex/white-square-rounded-4r.png</texturesliderbarfocus>
             <textureslidernib>-</textureslidernib>
             <textureslidernibfocus>-</textureslidernibfocus>
             <pulseonselect>false</pulseonselect>
@@ -513,7 +678,7 @@
         <width>1920</width>
         <height>135</height>
         <texture>script.plex/white-square.png</texture>
-        <colordiffuse>C0000000</colordiffuse>
+        <colordiffuse>{{ theme.colors.header_scrim }}</colordiffuse>
     </control>
     <control type="grouplist">
         <posx>60</posx>
@@ -535,9 +700,9 @@
                 <onright>204</onright>
                 <ondown>50</ondown>
                 <font>font12</font>
-                <focusedcolor>FF000000</focusedcolor>
-                <texturefocus colordiffuse="FFE5A00D">script.plex/buttons/home-focus.png</texturefocus>
-                <texturenofocus colordiffuse="99FFFFFF">script.plex/buttons/home.png</texturenofocus>
+                <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                <texturefocus colordiffuse="{{ theme.colors.accent }}">script.plex/buttons/home-focus.png</texturefocus>
+                <texturenofocus colordiffuse="{{ theme.colors.button_nofocus }}">script.plex/buttons/home.png</texturenofocus>
                 <label> </label>
             </control>
         </control>
@@ -565,10 +730,10 @@
             <ondown>50</ondown>
             <font>font12</font>
             <textcolor>FFFFFFFF</textcolor>
-            <focusedcolor>FF000000</focusedcolor>
+            <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
             <align>right</align>
             <aligny>center</aligny>
-            <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+            <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
             <texturenofocus>-</texturenofocus>
             <textoffsetx>100</textoffsetx>
             <textoffsety>0</textoffsety>
@@ -641,7 +806,7 @@
             <height>{{ vscale(1) }}</height>
             <texturebg colordiffuse="9AFFFFFF">script.plex/white-square-1px.png</texturebg>
             <lefttexture>-</lefttexture>
-            <midtexture colordiffuse="FFCC7B19">script.plex/white-square-1px.png</midtexture>
+            <midtexture colordiffuse="{{ theme.colors.progress }}">script.plex/white-square-1px.png</midtexture>
             <righttexture>-</righttexture>
             <overlaytexture>-</overlaytexture>
             <info>Player.Progress</info>

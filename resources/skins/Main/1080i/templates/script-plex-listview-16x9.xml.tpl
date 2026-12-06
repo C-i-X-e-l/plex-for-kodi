@@ -40,12 +40,17 @@
         <width max="400">auto</width>
         <height>{{ vscale(65) }}</height>
         <font>font10</font>
-        <textcolor>A0FFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
+        <textcolor>{{ theme.colors.text_muted }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(filter1.display)][/UPPERCASE]</label>
@@ -72,13 +77,18 @@
         <width max="300">auto</width>
         <height>{{ vscale(65) }}</height>
         <font>font12</font>
-        <textcolor>FFFFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
-        <disabledcolor>FFFFFFFF</disabledcolor>
+        <textcolor>{{ theme.colors.text }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+        <disabledcolor>{{ theme.colors.text }}</disabledcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(media.type)][/UPPERCASE]</label>
@@ -88,12 +98,17 @@
         <width max="300">auto</width>
         <height>{{ vscale(65) }}</height>
         <font>font10</font>
-        <textcolor>A0FFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
+        <textcolor>{{ theme.colors.text_muted }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(sort.display)][/UPPERCASE]</label>
@@ -112,7 +127,7 @@
         <width>630</width>
         <height>{{ vscale(355) }}</height>
         <fadetime>500</fadetime>
-        <texture background="true" fallback="script.plex/thumb_fallbacks/movie.png">$INFO[Container(101).ListItem.Property(art)]</texture>
+        <texture background="true" fallback="script.plex/thumb_fallbacks/movie.png"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.ar16x9 }}"{% endif %}>$INFO[Container(101).ListItem.Property(art)]</texture>
         <aspectratio>scale</aspectratio>
     </control>
     <control type="image">
@@ -122,7 +137,7 @@
         <width>630</width>
         <height>{{ vscale(355) }}</height>
         <fadetime>500</fadetime>
-        <texture background="true" fallback="script.plex/thumb_fallbacks/show.png">$INFO[Container(101).ListItem.Property(art)]</texture>
+        <texture background="true" fallback="script.plex/thumb_fallbacks/show.png"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.ar16x9 }}"{% endif %}>$INFO[Container(101).ListItem.Property(art)]</texture>
         <aspectratio>scale</aspectratio>
     </control>
     <control type="label">
@@ -325,6 +340,15 @@
                         <visible>Control.HasFocus(101)</visible>
                         <posx>63</posx>
                         <posy>{{ vscale(21) }}</posy>
+                        {% if core.layout == "modern" %}
+                        <control type="image">
+                            <posx>0</posx>
+                            <posy>0</posy>
+                            <width>1005</width>
+                            <height>{{ vscale(76) }}</height>
+                            <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+                        </control>
+                        {% else %}
                         <control type="image">
                             <posx>-40</posx>
                             <posy>{{ vscale(-40) }}</posy>
@@ -338,8 +362,9 @@
                             <width>1005</width>
                             <height>{{ vscale(76) }}</height>
                             <texture border="12">script.plex/white-square-rounded.png</texture>
-                            <colordiffuse>FFE5A00D</colordiffuse>
+                            <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                         </control>
+                        {% endif %}
 
                         <control type="group">
                             {% include "includes/watched_indicator.xml.tpl" with xoff=973 & yoff=12 & uw_size=35 & with_count=True & force_nowbg=True & scale="large" & wbg="script.plex/white-square-rounded.png" %}
@@ -354,7 +379,7 @@
                                     <height>{{ vscale(72) }}</height>
                                     <font>font12</font>
                                     <align>left</align>
-                                    <textcolor>DF000000</textcolor>
+                                    <textcolor>{{ theme.colors.sidebar_text_active }}</textcolor>
                                     <label>[B]$INFO[ListItem.Label][/B]</label>
                                 </control>
                                 <control type="label">
@@ -365,7 +390,7 @@
                                     <height>{{ vscale(72) }}</height>
                                     <font>font12</font>
                                     <align>left</align>
-                                    <textcolor>DF000000</textcolor>
+                                    <textcolor>{{ theme.colors.sidebar_text_active }}</textcolor>
                                     <label>[B]$INFO[ListItem.Property(year)][/B]</label>
                                 </control>
                             </control>
@@ -385,7 +410,7 @@
         <visible>true</visible>
         <texturesliderbackground colordiffuse="40000000" border="5">script.plex/white-square-rounded.png</texturesliderbackground>
         <texturesliderbar colordiffuse="77FFFFFF" border="5">script.plex/white-square-rounded.png</texturesliderbar>
-        <texturesliderbarfocus colordiffuse="FFE5A00D" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
+        <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
         <textureslidernib>-</textureslidernib>
         <textureslidernibfocus>-</textureslidernibfocus>
         <pulseonselect>false</pulseonselect>
@@ -439,7 +464,7 @@
                         <font>font10</font>
                         <align>center</align>
                         <aligny>center</aligny>
-                        <textcolor>FFE5A00D</textcolor>
+                        <textcolor>{{ theme.colors.accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -475,7 +500,7 @@
                         <font>font10</font>
                         <align>center</align>
                         <aligny>center</aligny>
-                        <textcolor>FFE5A00D</textcolor>
+                        <textcolor>{{ theme.colors.accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -490,7 +515,7 @@
                         <posy>0</posy>
                         <width>34</width>
                         <height>{{ vscale(34) }}</height>
-                        <colordiffuse>FFE5A00D</colordiffuse>
+                        <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                         <texture border="12">script.plex/white-outline-rounded.png</texture>
                     </control>
                 </control>

@@ -39,12 +39,17 @@
         <width max="500">auto</width>
         <height>65</height>
         <font>font12</font>
-        <textcolor>FFFFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
+        <textcolor>{{ theme.colors.text }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(filter1.display)][/UPPERCASE]</label>
@@ -71,13 +76,18 @@
         <width max="300">auto</width>
         <height>65</height>
         <font>font12</font>
-        <textcolor>FFFFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
-        <disabledcolor>FFFFFFFF</disabledcolor>
+        <textcolor>{{ theme.colors.text }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+        <disabledcolor>{{ theme.colors.text }}</disabledcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(media.type)][/UPPERCASE]</label>
@@ -86,12 +96,17 @@
         <width max="300">auto</width>
         <height>65</height>
         <font>font12</font>
-        <textcolor>FFFFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
+        <textcolor>{{ theme.colors.text }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(sort.display)][/UPPERCASE]</label>
@@ -167,14 +182,14 @@
                             <posy>0</posy>
                             <width>244</width>
                             <height>{{ vscale(244) }}</height>
-                            <texture>$INFO[ListItem.Property(thumb.fallback)]</texture>
+                            <texture{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.square }}"{% endif %}>$INFO[ListItem.Property(thumb.fallback)]</texture>
                         </control>
                         <control type="image">
                             <posx>0</posx>
                             <posy>0</posy>
                             <width>244</width>
                             <height>{{ vscale(244) }}</height>
-                            <texture background="true">$INFO[ListItem.Thumb]</texture>
+                            <texture background="true"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.square }}"{% endif %}>$INFO[ListItem.Thumb]</texture>
                             <aspectratio>scale</aspectratio>
                         </control>
                         <control type="image">
@@ -212,6 +227,27 @@
                         <animation effect="zoom" start="110" end="100" time="100" center="127,{{ vscale(127) }}" reversible="false">UnFocus</animation>
                         <posx>0</posx>
                         <posy>0</posy>
+                        {% if core.layout == "modern" %}
+                        <control type="group">
+                            <visible>Control.HasFocus(101)</visible>
+                            <control type="image">
+                                <visible>String.IsEmpty(ListItem.Property(is.folder))</visible>
+                                <posx>-15</posx>
+                                <posy>{{ vscale(-15) }}</posy>
+                                <width>284</width>
+                                <height>{{ vscale(284) }}</height>
+                                <texture border="42">{{ theme.modern.assets.focus_frame }}</texture>
+                            </control>
+                            <control type="image">
+                                <visible>!String.IsEmpty(ListItem.Property(is.folder))</visible>
+                                <posx>-15</posx>
+                                <posy>{{ vscale(-15) }}</posy>
+                                <width>284</width>
+                                <height>{{ vscale(324) }}</height>
+                                <texture border="42">{{ theme.modern.assets.focus_frame }}</texture>
+                            </control>
+                        </control>
+                        {% else %}
                         <control type="group">
                             <visible>Control.HasFocus(101)</visible>
                             <control type="image">
@@ -231,6 +267,7 @@
                                 <texture border="42">script.plex/drop-shadow.png</texture>
                             </control>
                         </control>
+                        {% endif %}
                         <control type="group">
                             <posx>5</posx>
                             <posy>5</posy>
@@ -239,14 +276,14 @@
                                 <posy>0</posy>
                                 <width>244</width>
                                 <height>{{ vscale(244) }}</height>
-                                <texture>$INFO[ListItem.Property(thumb.fallback)]</texture>
+                                <texture{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.square }}"{% endif %}>$INFO[ListItem.Property(thumb.fallback)]</texture>
                             </control>
                             <control type="image">
                                 <posx>0</posx>
                                 <posy>0</posy>
                                 <width>244</width>
                                 <height>{{ vscale(244) }}</height>
-                                <texture background="true">$INFO[ListItem.Thumb]</texture>
+                                <texture background="true"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.square }}"{% endif %}>$INFO[ListItem.Thumb]</texture>
                                 <aspectratio>scale</aspectratio>
                             </control>
                             <control type="image">
@@ -271,6 +308,7 @@
                                 <label>$INFO[ListItem.Label]</label>
                             </control>
                         </control>
+                        {% if core.layout != "modern" %}
                         <control type="group">
                             <visible>Control.HasFocus(101)</visible>
                             <control type="image">
@@ -290,6 +328,7 @@
                                 <texture border="10">script.plex/home/selected.png</texture>
                             </control>
                         </control>
+                        {% endif %}
                     </control>
                 </control>
             </focusedlayout>
@@ -343,7 +382,7 @@
                         <font>font10</font>
                         <align>center</align>
                         <aligny>center</aligny>
-                        <textcolor>FFE5A00D</textcolor>
+                        <textcolor>{{ theme.colors.accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -379,7 +418,7 @@
                         <font>font10</font>
                         <align>center</align>
                         <aligny>center</aligny>
-                        <textcolor>FFE5A00D</textcolor>
+                        <textcolor>{{ theme.colors.accent }}</textcolor>
                         <label>$INFO[ListItem.Label]</label>
                     </control>
                 </control>
@@ -394,7 +433,7 @@
                         <posy>0</posy>
                         <width>34</width>
                         <height>{{ vscale(34) }}</height>
-                        <colordiffuse>FFE5A00D</colordiffuse>
+                        <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                         <texture border="12">script.plex/white-outline-rounded.png</texture>
                     </control>
                 </control>
@@ -413,7 +452,7 @@
     <animation effect="zoom" time="200" start="1860,{{ vscale(150) }},12,910" end="1860,16,12,1055" tween="quadratic" easing="out" condition="Integer.IsGreater(Container(101).ListItem.Property(index),5) + String.IsEmpty(Window.Property(content.filling))">Conditional</animation>
     <texturesliderbackground colordiffuse="40000000" border="5">script.plex/white-square-rounded.png</texturesliderbackground>
     <texturesliderbar colordiffuse="77FFFFFF" border="5">script.plex/white-square-rounded.png</texturesliderbar>
-    <texturesliderbarfocus colordiffuse="FFE5A00D" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
+    <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
     <textureslidernib>-</textureslidernib>
     <textureslidernibfocus>-</textureslidernibfocus>
     <pulseonselect>false</pulseonselect>

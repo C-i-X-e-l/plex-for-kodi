@@ -17,8 +17,13 @@
             <focusedcolor>FFFFFFFF</focusedcolor>
             <textcolor>FFFFFFFF</textcolor>
             <textoffsetx>15</textoffsetx>
+            {% if core.layout == "modern" %}
+            <texturefocus border="22">{{ theme.modern.assets.chip_idle }}</texturefocus>
+            <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+            {% else %}
             <texturefocus colordiffuse="40000000" border="8">script.plex/white-square-rounded-top-padded.png</texturefocus>
             <texturenofocus colordiffuse="40000000" border="8">script.plex/white-square-rounded-top-padded.png</texturenofocus>
+            {% endif %}
             <label>[UPPERCASE]$ADDON[script.plexmod 34005][/UPPERCASE]</label>
         </control>
         <control type="label">

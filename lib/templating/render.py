@@ -9,6 +9,7 @@ from .core import engine
 from lib.util import (DEF_THEME, ADDON, PROFILE, getSetting, translatePath, THEME_VERSION, setSetting, DEBUG_LOG, LOG,
                       T, MONITOR, xbmcvfs, addonSettings, DISPLAY_RESOLUTION, NEEDS_SCALING)
 from .context import TEMPLATE_CONTEXTS
+from .modern_skins import OVERLAY_COVER_ART_SIZES, get_seek_geometry
 from .util import deep_update
 from lib.os_utils import fast_glob
 from lib.windows.busy import ProgressDialog
@@ -62,12 +63,22 @@ def render_templates(theme=None, templates=None, force=False):
             # get template overrides
             watch_state_type = getSetting('watched_indicators', 'modern_2024')
             hub_count = getSetting('hub_count', 8)
+            raw_layout = getSetting('ui_layout', 'modern')
+            ui_layout = 'classic' if raw_layout == 'classic' else 'modern'
+            sidebar_search_top = getSetting('sidebar_search_top', True)
+            cover_art_size = getSetting('overlay_cover_art', 'medium')
+            cover_art_cfg = OVERLAY_COVER_ART_SIZES.get(cover_art_size, OVERLAY_COVER_ART_SIZES['medium'])
+            seek_geom = get_seek_geometry(ui_layout, theme)
 
             overrides = {
                 "core": {
                     "resolution": DISPLAY_RESOLUTION,
                     "needs_scaling": NEEDS_SCALING,
                     "hub_count": hub_count,
+                    "layout": ui_layout,
+                    "sidebar_search_top": sidebar_search_top,
+                    "overlay_cover_art": cover_art_cfg,
+                    "seek_geom": seek_geom,
                 },
                 "indicators": {
                     "START": {

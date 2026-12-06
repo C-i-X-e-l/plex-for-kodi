@@ -966,6 +966,63 @@ class CollectionsHub(BaseHub):
         return items
 
 
+class WatchlistAllHub(BaseHub):
+    """The user's Plex Watchlist items as a single Home hub row.
+
+    DiscoverServer.hubs() returns cross-service Discover rows starting with
+    watchlist.continueWatching, which would duplicate the server's Continue
+    Watching row on Home. Querying WatchlistSection.all() directly fetches
+    the actual Watchlist items in a single request.
+    """
+    TYPE = "Hub"
+    type = 'mixed'
+    is_external = True
+    is_watchlist = True
+    hubIdentifier = 'watchlist.all'
+
+    def __init__(self, section, page_size=20, *args, **kwargs):
+        self.librarySection = section
+        self._page_size = page_size or 20
+        kwargs.setdefault('server', section.server)
+        super(WatchlistAllHub, self).__init__(False, *args, **kwargs)
+
+    def __repr__(self):
+        return '<{0}:{1}>'.format(self.__class__.__name__, self.hubIdentifier)
+
+    def getCleanHubIdentifier(self, is_home=False):
+        return self.hubIdentifier
+
+    def init(self, data):
+        try:
+            self.items = self.extend(0, self._page_size) or []
+        except exceptions.BadRequest:
+            util.DEBUG_LOG('WatchlistAllHub: Bad request: {0}', self)
+            self.items = []
+
+    def reload(self, **kwargs):
+        self.items = self.extend(0, kwargs.get('limit') or self._page_size) or []
+        return self
+
+    def extend(self, start=None, size=None):
+        items = self.librarySection.all(
+            start,
+            size,
+            sort=(
+                self.librarySection.DEFAULT_SORT,
+                'desc' if self.librarySection.DEFAULT_SORT_DESC else 'asc',
+            ),
+        )
+        if not items:
+            return []
+
+        container = items[0].container
+        self.set('offset', start or 0)
+        self.set('size', len(items))
+        self.set('more', (container.offset.asInt() + container.size.asInt()
+                          < container.totalSize.asInt()) and '1' or '')
+        return items
+
+
 class AudioPlaylistHub(PlaylistHub):
     type = 'audio'
     hubIdentifier = 'playlists.audio'

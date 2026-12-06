@@ -41,12 +41,17 @@
         <width max="400">auto</width>
         <height>{{ vscale(65) }}</height>
         <font>font10</font>
-        <textcolor>A0FFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
+        <textcolor>{{ theme.colors.text_muted }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(filter1.display)][/UPPERCASE]</label>
@@ -73,13 +78,18 @@
         <width max="300">auto</width>
         <height>{{ vscale(65) }}</height>
         <font>font12</font>
-        <textcolor>FFFFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
-        <disabledcolor>FFFFFFFF</disabledcolor>
+        <textcolor>{{ theme.colors.text }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+        <disabledcolor>{{ theme.colors.text }}</disabledcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(media.type)][/UPPERCASE]</label>
@@ -89,12 +99,17 @@
         <width max="300">auto</width>
         <height>{{ vscale(65) }}</height>
         <font>font10</font>
-        <textcolor>A0FFFFFF</textcolor>
-        <focusedcolor>FF000000</focusedcolor>
+        <textcolor>{{ theme.colors.text_muted }}</textcolor>
+        <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
         <align>center</align>
         <aligny>center</aligny>
-        <texturefocus colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texturefocus>
+        {% if core.layout == "modern" %}
+        <texturefocus border="22">{{ theme.modern.assets.chip_focus }}</texturefocus>
+        <texturenofocus border="22">{{ theme.modern.assets.chip_idle }}</texturenofocus>
+        {% else %}
+        <texturefocus colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texturefocus>
         <texturenofocus>-</texturenofocus>
+        {% endif %}
         <textoffsetx>20</textoffsetx>
         <textoffsety>0</textoffsety>
         <label>[UPPERCASE]$INFO[Window.Property(sort.display)][/UPPERCASE]</label>

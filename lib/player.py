@@ -631,7 +631,8 @@ class SeekPlayerHandler(BasePlayerHandler):
                     del d
                     util.garbageCollect()
 
-    def seek(self, offset, settings_changed=False, seeking=SEEK_IN_PROGRESS, skip_alt_seek_fix=False):
+    def seek(self, offset, settings_changed=False, seeking=SEEK_IN_PROGRESS, skip_alt_seek_fix=False,
+             resume_if_paused=False):
         util.DEBUG_LOG(
             "SeekHandler: offset={0}, settings_changed={1}, seeking={2}, state={3}".format(offset,
                                                                                            settings_changed,
@@ -646,13 +647,16 @@ class SeekPlayerHandler(BasePlayerHandler):
             util.DEBUG_LOG('New absolute player offset: {0}', self.offset)
 
             if self.player.playerObject.offsetIsValid(offset / 1000) and not self.player.isExternal:
-                if self.seekAbsolute(offset, skip_alt_seek_fix=skip_alt_seek_fix):
+                if self.seekAbsolute(offset, skip_alt_seek_fix=skip_alt_seek_fix,
+                                     resume_if_paused=resume_if_paused):
                     return
 
         self.seeking = self.SEEK_IN_PROGRESS
 
-        if self.player.playState == self.player.STATE_PAUSED:
+        if self.player.playState == self.player.STATE_PAUSED and not resume_if_paused:
             self.player.pauseAfterPlaybackStarted = True
+        elif resume_if_paused:
+            self.player.pauseAfterPlaybackStarted = False
 
         util.DEBUG_LOG('New player offset: {0}, state: {1}', self.offset, self.player.playState)
         self.player._playVideo(offset, seeking=self.seeking, force_update=settings_changed)
@@ -749,7 +753,7 @@ class SeekPlayerHandler(BasePlayerHandler):
             self.pbStartedRemoved = True
 
     @cleanupStartupOnError
-    def seekAbsolute(self, seek=None, skip_alt_seek_fix=False):
+    def seekAbsolute(self, seek=None, skip_alt_seek_fix=False, resume_if_paused=False):
         startup = self._videoStartup
         self.seekOnStart = seek if seek is not None else self.seekOnStart if self.seekOnStart is not None else None
 
@@ -823,6 +827,9 @@ class SeekPlayerHandler(BasePlayerHandler):
                                 return
                             tries += 1
 
+                    elif resume_if_paused and self.player.playState == self.player.STATE_PAUSED:
+                        self.unPauseAfterSeek = True
+
                     self.reportedSeekPlayerTime = None
                     util.DEBUG_LOG("SeekAbsolute: Relative-seeking to offset: {0}, current time: {1}, relative seek: {2}".format(
                         seekSeconds, currentTime, relativeSeekSeconds))
@@ -838,7 +845,7 @@ class SeekPlayerHandler(BasePlayerHandler):
                     self.seekBackTo = None
                     self.seekingBackTo = False
                     finishVideoStartup(startup)
-                    if doPause:
+                    if doPause or (resume_if_paused and self.player.playState == self.player.STATE_PAUSED):
                         self.player.control('play')
                     if self.blackout:
                         self.stop_blackout()
@@ -852,8 +859,11 @@ class SeekPlayerHandler(BasePlayerHandler):
                 # (and its display reset) to SBOS's forward->back motion and break its resync.
                 if self.seekBackTo is None and not self.seekingBackTo:
                     self._absSeekSettled = False
+                was_paused = self.player.playState == self.player.STATE_PAUSED
                 util.DEBUG_LOG("SeekAbsolute: Seeking to {0}", self.seekOnStart)
                 self.player.seekTime(seekSeconds)
+                if resume_if_paused and was_paused:
+                    self.player.control('play')
         return True
 
 

@@ -19,6 +19,15 @@
     <visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(osdvideosettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(subtitlesearch) + !Window.IsActive(selectdialog) + !Window.IsVisible(osdcmssettings)</visible>
     <posx>460</posx>
     <posy>{{ vperc(vscale(600)) }}</posy>
+    {% if core.layout == "modern" %}
+    <control type="image">
+        <posx>0</posx>
+        <posy>0</posy>
+        <width>1000</width>
+        <height>{{ vscale(690) }}</height>
+        <texture border="30">{{ theme.modern.assets.dialog_panel }}</texture>
+    </control>
+    {% else %}
     <control type="image">
         <posx>-40</posx>
         <posy>{{ vscale(-40) }}</posy>
@@ -50,6 +59,7 @@
         <texture flipy="true" border="10">script.plex/white-square-tl-rounded.png</texture>
         <colordiffuse>30000000</colordiffuse>
     </control>
+    {% endif %}
     <control type="label">
         <posx>0</posx>
         <posy>0</posy>
@@ -102,13 +112,23 @@
             </control>
         </itemlayout>
         <focusedlayout height="{{ vscale(100) }}">
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <posx>10</posx>
+                <posy>{{ vscale(6) }}</posy>
+                <width>970</width>
+                <height>{{ vscale(88) }}</height>
+                <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <posx>0</posx>
                 <posy>0</posy>
                 <width>1000</width>
                 <height>{{ vscale(100) }}</height>
-                <texture colordiffuse="FFE5A00D">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}">script.plex/white-square.png</texture>
             </control>
+            {% endif %}
             <control type="label">
                 <posx>20</posx>
                 <posy>0</posy>
@@ -117,7 +137,7 @@
                 <font>font12</font>
                 <align>left</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}{{ theme.colors.text_on_accent }}{% endif %}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>15</scrollspeed>
                 <label>$INFO[ListItem.Label]</label>
@@ -130,7 +150,7 @@
                 <font>font12</font>
                 <align>right</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}{{ theme.colors.text_on_accent }}{% endif %}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>15</scrollspeed>
                 <label>$INFO[ListItem.Label2]</label>
@@ -148,7 +168,7 @@
     <visible>!Window.IsVisible(sliderdialog) + Control.IsVisible(100) + !Window.IsVisible(osdvideosettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(subtitlesearch) + !Window.IsVisible(osdcmssettings)</visible>
     <texturesliderbackground colordiffuse="30000000" border="5">script.plex/white-square.png</texturesliderbackground>
     <texturesliderbar colordiffuse="33FFFFFF" border="5">script.plex/white-square.png</texturesliderbar>
-    <texturesliderbarfocus colordiffuse="FFE5A00D" border="5">script.plex/white-square.png</texturesliderbarfocus>
+    <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="5">script.plex/white-square.png</texturesliderbarfocus>
     <textureslidernib>-</textureslidernib>
     <textureslidernibfocus>-</textureslidernibfocus>
     <pulseonselect>false</pulseonselect>

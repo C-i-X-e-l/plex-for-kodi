@@ -50,7 +50,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="D3111111" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}D3111111{% endif %}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>String.IsEmpty(ListItem.Property(first)) + String.IsEmpty(ListItem.Property(last)) + String.IsEmpty(ListItem.Property(only))</visible>
@@ -58,7 +58,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="D3111111">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}D3111111{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(last))</visible>
@@ -66,7 +66,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture flipy="true" colordiffuse="D3111111" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture flipy="true" colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}D3111111{% endif %}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(only))</visible>
@@ -74,7 +74,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="D3111111" border="10">script.plex/white-square-rounded.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}D3111111{% endif %}" border="10">script.plex/white-square-rounded.png</texture>
             </control>
             <control type="label">
                 <visible>String.IsEmpty(ListItem.Property(with.indicator))</visible>
@@ -130,7 +130,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="FFE5A00D" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>String.IsEmpty(ListItem.Property(first)) + String.IsEmpty(ListItem.Property(last)) + String.IsEmpty(ListItem.Property(only))</visible>
@@ -138,7 +138,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="FFE5A00D">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(last))</visible>
@@ -146,7 +146,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture flipy="true" colordiffuse="FFE5A00D" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture flipy="true" colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(only))</visible>
@@ -154,7 +154,7 @@
                 <posy>0</posy>
                 <width>300</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texture>
             </control>
             <control type="label">
                 <visible>String.IsEmpty(ListItem.Property(with.indicator))</visible>
@@ -165,7 +165,7 @@
                 <font>font12</font>
                 <align>center</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>60</scrollspeed>
                 <label>$INFO[ListItem.Label]</label>
@@ -180,7 +180,7 @@
                     <font>font12</font>
                     <align>left</align>
                     <aligny>center</aligny>
-                    <textcolor>FF000000</textcolor>
+                    <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                     <scroll>true</scroll>
                     <scrollspeed>60</scrollspeed>
                     <label>$INFO[ListItem.Label]</label>
@@ -190,7 +190,7 @@
                     <posy>{{ vscale(20) }}</posy>
                     <width>26</width>
                     <height>{{ vscale(26) }}</height>
-                    <texture colordiffuse="FF000000">$INFO[ListItem.Thumb]</texture>
+                    <texture colordiffuse="{{ theme.colors.text_on_accent }}">$INFO[ListItem.Thumb]</texture>
                     <aspectratio>keep</aspectratio>
                 </control>
             </control>
@@ -213,9 +213,9 @@
         <visible>true</visible>
         <texturesliderbackground colordiffuse="40000000">script.plex/white-square.png</texturesliderbackground>
         <texturesliderbar colordiffuse="FFAAAAAA">script.plex/white-square.png</texturesliderbar>
-        <texturesliderbarfocus colordiffuse="FFE5A00D">script.plex/white-square.png</texturesliderbarfocus>
+        <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}">script.plex/white-square.png</texturesliderbarfocus>
         <textureslidernib colordiffuse="FFAAAAAA">script.plex/white-square.png</textureslidernib>
-        <textureslidernibfocus colordiffuse="FFE5A00D">script.plex/white-square.png</textureslidernibfocus>
+        <textureslidernibfocus colordiffuse="{{ theme.colors.accent }}">script.plex/white-square.png</textureslidernibfocus>
         <pulseonselect>true</pulseonselect>
         <orientation>vertical</orientation>
         <showonepage>false</showonepage>

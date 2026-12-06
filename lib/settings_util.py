@@ -39,6 +39,8 @@ def _processSetting(setting, default, is_json=False):
 def _getDef(key, default):
     if default == UNDEF:
         default = DEFAULT_SETTINGS.get(key, None)
+    if callable(default):
+        return default()
     return default
 
 

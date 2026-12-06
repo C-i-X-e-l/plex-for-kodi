@@ -1,5 +1,98 @@
 {% extends "default.xml.tpl" %}
 {% block content %}
+{% if core.layout == "modern" %}
+{% include "includes/modern/home_spotlight.xml.tpl" %}
+<control type="grouplist" id="50">
+    <!-- Modern hub rails: slide active hub into the lower spotlight slot -->
+    {% for i in range(core.hub_count) %}
+    {% if i > 0 %}
+    <animation type="Conditional" condition="Integer.IsGreater(Window.Property(hub.focus),{{ i - 1 }}) + Control.IsVisible({{ i + 499 }})" reversible="true">
+        <effect type="slide" end="0,{{ vscale(-458) }}" time="200" tween="sine" easing="inout"/>
+    </animation>
+    {% endif %}
+    {% endfor %}
+
+    <defaultcontrol>400</defaultcontrol>
+    <posx>116</posx>
+    <posy>{{ vscale(424) }}</posy>
+    <width>1804</width>
+    {% with n = core.hub_count %}{% with grouplist_height = n * 462 + 240 %}
+    <height>{{ vscale(grouplist_height) }}</height>
+    {% endwith %}{% endwith %}
+    <itemgap>14</itemgap>
+    <orientation>vertical</orientation>
+    <usecontrolcoords>true</usecontrolcoords>
+    <scrolltime tween="quadratic" easing="out">200</scrolltime>
+
+    <!-- DYNAMIC HUB ROWS - Generated from hub_count setting -->
+    {% for i in range(core.hub_count) %}
+    {% with group_id = i + 500 & hub_id = i + 400 %}
+    <control type="group" id="{{ group_id }}">
+        <visible>Integer.IsGreater(Container({{ hub_id }}).NumItems,0) + String.IsEmpty(Window.Property(drawing))</visible>
+        <!-- Fade out hubs scrolled above the active row so they never overlap the Spotlight Hero -->
+        <animation type="Conditional" condition="Integer.IsGreater(Window.Property(hub.focus),{{ i }})" reversible="true">
+            <effect type="fade" start="100" end="0" time="150"/>
+        </animation>
+        <defaultcontrol>{{ hub_id }}</defaultcontrol>
+        <width>1804</width>
+        <height>{{ vscale(444) }}</height>
+        <control type="image">
+            <visible>!String.IsEmpty(Window.Property(bifurcation_lines))</visible>
+            <posx>24</posx>
+            <posy>{{ vscale(4) }}</posy>
+            <width>1740</width>
+            <height>{{ vscale(2) }}</height>
+            <texture>script.plex/white-square.png</texture>
+            <colordiffuse>{{ theme.colors.outline }}</colordiffuse>
+        </control>
+        <control type="label">
+            <posx>24</posx>
+            <posy>0</posy>
+            <width>1200</width>
+            <height>{{ vscale(46) }}</height>
+            <font>font13</font>
+            <align>left</align>
+            <aligny>center</aligny>
+            <textcolor>{{ theme.colors.text }}</textcolor>
+            <shadowcolor>88000000</shadowcolor>
+            <label>[B]$INFO[Window.Property(hub.{{ hub_id }})][/B]</label>
+        </control>
+        <control type="list" id="{{ hub_id }}">
+            <posx>4</posx>
+            <posy>{{ vscale(26) }}</posy>
+            <width>1796</width>
+            <height>{{ vscale(424) }}</height>
+            <onup>{% if loop.is_first %}noop{% else %}{{ hub_id - 1 }}{% endif %}</onup>
+            <ondown>{% if loop.is_last %}{{ hub_id }}{% else %}{{ hub_id + 1 }}{% endif %}</ondown>
+            <onright>noop</onright>
+            <onleft>101</onleft>
+            <scrolltime>180</scrolltime>
+            <orientation>horizontal</orientation>
+            <preloaditems>4</preloaditems>
+
+            {% include "includes/hub_itemlayout_poster.xml.tpl" %}
+            {% include "includes/hub_itemlayout_square.xml.tpl" %}
+            {% include "includes/hub_itemlayout_ar16x9.xml.tpl" %}
+            {% include "includes/hub_focusedlayout_poster.xml.tpl" %}
+            {% include "includes/hub_focusedlayout_square.xml.tpl" %}
+            {% include "includes/hub_focusedlayout_ar16x9.xml.tpl" %}
+        </control>
+    </control>
+    {% endwith %}
+    {% endfor %}
+
+    <control type="label">
+        <!-- DUMMY -->
+        <width>1804</width>
+        <height>{{ vscale(100) }}</height>
+        <font>font12</font>
+        <align>left</align>
+        <aligny>center</aligny>
+        <textcolor>00FFFFFF</textcolor>
+        <label> </label>
+    </control>
+</control>
+{% else %}
 <control type="grouplist" id="50">
     <animation effect="slide" end="0,{{ vscale(-135) }}" time="200" tween="sine" easing="inout" condition="!String.IsEmpty(Window(10000).Property(script.plex.off.sections))">Conditional</animation>
 
@@ -324,9 +417,13 @@
         <label> </label>
     </control>
 </control>
+{% endif %}
 {% endblock content %}
 
 {% block header %}
+{% if core.layout == "modern" %}
+{% include "includes/modern/home_sidebar.xml.tpl" %}
+{% else %}
 <control type="group" id="200">
     <animation effect="slide" end="0,{{ vscale(-135) }}" time="200" tween="sine" easing="inout" condition="!String.IsEmpty(Window(10000).Property(script.plex.off.sections)) + !ControlGroup(200).HasFocus(0)">Conditional</animation>
     <defaultcontrol always="true">201</defaultcontrol>
@@ -1093,6 +1190,7 @@
         </control>
     </control>
 </control>
+{% endif %}
 
 <control type="group">
     <visible>!String.IsEmpty(Window.Property(search.dialog))</visible>

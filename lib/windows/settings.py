@@ -50,6 +50,8 @@ class Setting(object):
         use_id = _id if _id != UNDEF else self.ID
         default = kwargs.pop("default", UNDEF)
         use_default = default if default != UNDEF else self.default
+        if callable(use_default):
+            use_default = use_default()
 
         value = util.getSetting(use_id, use_default)
         if value == use_default and self.backport_from:
@@ -216,6 +218,10 @@ class OptionsSetting(BasicSetting):
         for ID, label in self.options:
             if ID == val:
                 return label
+        for ID, label in self.options:
+            if ID == self.default:
+                return label
+        return self.options[0][1] if self.options else None
 
     def optionLabels(self):
         return [o[1] for o in self.options]
@@ -670,10 +676,26 @@ class Settings(object):
         'ui': (
             T(32467, 'User Interface'), (
                 OptionsSetting(
+                    'ui_layout',
+                    T(36000, 'UI Layout'),
+                    'modern',
+                    (
+                        ('modern', T(36002, 'Modern (Vertical)')),
+                        ('classic', T(36003, 'Classic PM4K')),
+                    ), theme_relevant=True
+                ).description(
+                    T(36001, 'Switch between the Modern (Vertical) TV layout (left collapsible sidebar, spotlight hero, floating OSD) and the original Classic PM4K layout.')
+                ),
+                OptionsSetting(
                     'theme',
                     T(32983, 'Theme'),
                     util.DEF_THEME,
                     (
+                        ('solaris', T(36004, 'Solaris')),
+                        ('ambient-chroma', T(36005, 'Ambient Chroma')),
+                        ('cinema-noir', T(36006, 'Cinema Noir')),
+                        ('neon-horizon', T(36007, 'Neon Horizon')),
+                        ('liquid-glass', T(36008, 'Liquid Glass')),
                         ('modern', T(32985, 'Modern')),
                         ('modern-dotted', T(32986, 'Modern (dotted)')),
                         ('modern-colored', T(32989, 'Modern (colored)')),
@@ -682,6 +704,41 @@ class Settings(object):
                     ), theme_relevant=True
                 ).description(
                     T(32984, 'stub')
+                ),
+                BoolSetting(
+                    'sidebar_search_top', T(36009, 'Place Search at top of sidebar'), True, theme_relevant=True
+                ).description(
+                    T(36010, 'Places the Search shortcut above Home at the top of the left sidebar while keeping Home as the initial selection.')
+                ),
+                BoolUserSetting(
+                    'show_watchlist_on_home', T(36011, 'Show Watchlist row on Home'), True
+                ).description(
+                    T(36012, 'Display your Plex Watchlist as a hub row on the Home screen after video hubs and ahead of music hubs.')
+                ),
+                OptionsSetting(
+                    'continue_watching_posters',
+                    T(36026, 'Use posters on Continue Watching'),
+                    'auto',
+                    (
+                        ('auto', T(36028, 'Auto (Modern default)')),
+                        ('on', T(36029, 'Always')),
+                        ('off', T(36030, 'Never (16:9 thumbnails)')),
+                    ),
+                ).description(
+                    T(36027, 'Show vertical show/movie posters on Continue Watching instead of 16:9 artwork. Auto enables posters in Modern (Vertical) layout and keeps native 16:9 thumbnails in Classic PM4K.')
+                ),
+                OptionsSetting(
+                    'overlay_cover_art',
+                    T(36013, 'Overlay Cover Art'),
+                    'medium',
+                    (
+                        ('off', T(36015, 'Off')),
+                        ('small', T(36016, 'Small')),
+                        ('medium', T(36017, 'Medium')),
+                        ('large', T(36018, 'Large')),
+                    ), theme_relevant=True
+                ).description(
+                    T(36014, 'Show poster artwork in the video player OSD and Now Playing Info card.')
                 ),
                 OptionsSetting(
                     'watched_indicators', T(33022, ''),
@@ -795,7 +852,8 @@ class Settings(object):
                     T(33714, 'Resume in-progress items directly instead of visiting the media.')
                 ),
                 BoolSetting(
-                    'hubs_use_new_continue_watching', T(32998, 'Use new Continue Watching hub on Home'), False
+                    'hubs_use_new_continue_watching', T(32998, 'Use new Continue Watching hub on Home'),
+                    util.defaultNewContinueWatching
                 ).description(
                     T(32999, "Instead of separating Continue Watching and On Deck hubs, behave like the modern "
                              "Plex clients, which combine those two types of hubs into one Continue Watching hub.")
@@ -829,6 +887,8 @@ class Settings(object):
             T(32940, 'Player UI'), (
                 BoolSetting('player_official', T(33045, 'Behave like official Plex clients'), True).description(
                     T(33046, '')),
+                BoolSetting('show_osd_on_pause', T(36019, 'Show controls on pause'), True).description(
+                    T(36020, 'Automatically show the video player OSD when pausing playback and hide the OSD and Info card when resuming.')),
                 BoolUserSetting('preplay_preroll', T(34051, 'Movies: Play pre-rolls'), False).description(
                     T(34052, 'Plays pre-roll clips (server-defined) before playing a movie without a resume '
                              'point. User-specific.')),

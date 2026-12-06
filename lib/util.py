@@ -47,8 +47,19 @@ SKIN_PLEXTUARY = "skin.plextuary" in xbmc.getSkinDir()
 PROFILE = translatePath(ADDON.getAddonInfo('profile'))
 
 
-DEF_THEME = "modern-colored"
-THEME_VERSION = 103
+DEF_THEME = "solaris"
+THEME_VERSION = 108
+
+
+def defaultNewContinueWatching():
+    """Default for hubs_use_new_continue_watching: On for Modern (Vertical) layout/skins, Off for Classic."""
+    from .templating.modern_skins import MODERN_THEME_KEYS
+    if getSetting('ui_layout', 'modern') != 'classic':
+        return True
+    return getSetting('theme', DEF_THEME) in MODERN_THEME_KEYS
+
+
+DEFAULT_SETTINGS['hubs_use_new_continue_watching'] = defaultNewContinueWatching
 
 UI_INTERVAL = 1 / float(addonSettings.uiWaitRate)
 

@@ -10,7 +10,7 @@
                 <posy>0</posy>
                 <width>180</width>
                 <height>{{ vscale(270) }}</height>
-                <texture>$INFO[ListItem.Property(thumb.fallback)]</texture>
+                <texture{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Property(thumb.fallback)]</texture>
                 <aspectratio>scale</aspectratio>
             </control>
             <control type="image">
@@ -18,7 +18,7 @@
                 <posy>0</posy>
                 <width>180</width>
                 <height>{{ vscale(270) }}</height>
-                <texture background="true">$INFO[ListItem.Thumb]</texture>
+                <texture background="true"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
             </control>
             <control type="label">
@@ -46,6 +46,16 @@
             <animation effect="zoom" start="110" end="100" time="100" center="95,{{ vscale(140) }}" reversible="false">UnFocus</animation>
             <posx>0</posx>
             <posy>0</posy>
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <visible>Control.HasFocus({{ hub_id }})</visible>
+                <posx>-15</posx>
+                <posy>{{ vscale(-15) }}</posy>
+                <width>220</width>
+                <height>{{ vscale(310) }}</height>
+                <texture border="42">{{ theme.modern.assets.focus_frame }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <visible>Control.HasFocus({{ hub_id }})</visible>
                 <posx>-40</posx>
@@ -54,6 +64,7 @@
                 <height>{{ vscale(360) }}</height>
                 <texture border="42">script.plex/drop-shadow.png</texture>
             </control>
+            {% endif %}
             <control type="group">
                 <posx>5</posx>
                 <posy>5</posy>
@@ -62,8 +73,7 @@
                     <posy>0</posy>
                     <width>180</width>
                     <height>{{ vscale(270) }}</height>
-                    <texture>$INFO[ListItem.Property(thumb.fallback)]</texture>
-                    <aspectratio>scale</aspectratio>
+                    <texture{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Property(thumb.fallback)]</texture>
                     <aspectratio>scale</aspectratio>
                 </control>
                 <control type="image">
@@ -71,7 +81,7 @@
                     <posy>0</posy>
                     <width>180</width>
                     <height>{{ vscale(270) }}</height>
-                    <texture background="true">$INFO[ListItem.Thumb]</texture>
+                    <texture background="true"{% if core.layout == "modern" %} diffuse="{{ theme.modern.masks.poster }}"{% endif %}>$INFO[ListItem.Thumb]</texture>
                     <aspectratio>scale</aspectratio>
                 </control>
                 <control type="label">
@@ -87,6 +97,7 @@
                     <label>$INFO[ListItem.Label]</label>
                 </control>
             </control>
+            {% if core.layout != "modern" %}
             <control type="image">
                 <visible>Control.HasFocus({{ hub_id }})</visible>
                 <posx>0</posx>
@@ -95,6 +106,7 @@
                 <height>{{ vscale(280) }}</height>
                 <texture border="10">script.plex/home/selected.png</texture>
             </control>
+            {% endif %}
         </control>
     </control>
 </focusedlayout>

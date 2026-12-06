@@ -35,7 +35,7 @@
             <posy>0</posy>
             <width>640</width>
             <height>{{ vscale(132) }}</height>
-            <texture colordiffuse="D3111111" border="10">script.plex/white-square-rounded.png</texture>
+            <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface_alt }}{% else %}D3111111{% endif %}" border="10">script.plex/white-square-rounded.png</texture>
         </control>
         <control type="label">
             <posx>20</posx>
@@ -74,7 +74,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="99111111" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}99111111{% endif %}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>String.IsEmpty(ListItem.Property(first)) + String.IsEmpty(ListItem.Property(last)) + String.IsEmpty(ListItem.Property(only))</visible>
@@ -82,7 +82,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="99111111">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}99111111{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(last))</visible>
@@ -90,7 +90,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture flipy="true" colordiffuse="99111111" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture flipy="true" colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}99111111{% endif %}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(only))</visible>
@@ -98,7 +98,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="99111111" border="10">script.plex/white-square-rounded.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}99111111{% endif %}" border="10">script.plex/white-square-rounded.png</texture>
             </control>
             <control type="label">
                 <visible>String.IsEmpty(ListItem.Property(with.indicator)) + String.IsEqual(ListItem.Property(align),center)</visible>
@@ -195,7 +195,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="F3E5A00D" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>String.IsEmpty(ListItem.Property(first)) + String.IsEmpty(ListItem.Property(last)) + String.IsEmpty(ListItem.Property(only)) + String.IsEmpty(ListItem.Property(moving))</visible>
@@ -203,7 +203,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="F3E5A00D">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(last)) + String.IsEmpty(ListItem.Property(moving))</visible>
@@ -211,7 +211,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture flipy="true" colordiffuse="FFE5A00D" border="10">script.plex/white-square-top-rounded.png</texture>
+                <texture flipy="true" colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-top-rounded.png</texture>
             </control>
             <control type="image">
                 <visible>!String.IsEmpty(ListItem.Property(only)) + String.IsEmpty(ListItem.Property(moving))</visible>
@@ -219,7 +219,7 @@
                 <posy>0</posy>
                 <width>600</width>
                 <height>{{ vscale(66) }}</height>
-                <texture colordiffuse="FFE5A00D" border="10">script.plex/white-square-rounded.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}" border="10">script.plex/white-square-rounded.png</texture>
             </control>
             <!-- Moving state (muted gray, more opaque to prevent orange flash during move) -->
             <control type="image">
@@ -263,7 +263,7 @@
                 <font>font12</font>
                 <align>center</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>20</scrollspeed>
                 <label>$INFO[ListItem.Label]</label>
@@ -277,7 +277,7 @@
                 <font>font12</font>
                 <align>left</align>
                 <aligny>center</aligny>
-                <textcolor>FF000000</textcolor>
+                <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                 <scroll>true</scroll>
                 <scrollspeed>20</scrollspeed>
                 <label>$INFO[ListItem.Label]</label>
@@ -294,7 +294,7 @@
                     <font>font12</font>
                     <align>left</align>
                     <aligny>center</aligny>
-                    <textcolor>FF000000</textcolor>
+                    <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                     <scroll>true</scroll>
                     <scrollspeed>20</scrollspeed>
                     <label>$INFO[ListItem.Label]</label>
@@ -308,7 +308,7 @@
                     <font>font12</font>
                     <align>left</align>
                     <aligny>center</aligny>
-                    <textcolor>FF000000</textcolor>
+                    <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                     <scroll>true</scroll>
                     <scrollspeed>20</scrollspeed>
                     <label>$INFO[ListItem.Label]</label>
@@ -328,7 +328,7 @@
                     <posy>{{ vscale(20) }}</posy>
                     <width>26</width>
                     <height>{{ vscale(26) }}</height>
-                    <texture colordiffuse="FF000000">$INFO[ListItem.Thumb]</texture>
+                    <texture colordiffuse="{{ theme.colors.text_on_accent }}">$INFO[ListItem.Thumb]</texture>
                     <aspectratio>keep</aspectratio>
                 </control>
             </control>
@@ -351,7 +351,7 @@
         <visible>true</visible>
         <texturesliderbackground colordiffuse="40000000" border="5">script.plex/white-square-rounded.png</texturesliderbackground>
         <texturesliderbar colordiffuse="77FFFFFF" border="5">script.plex/white-square-rounded.png</texturesliderbar>
-        <texturesliderbarfocus colordiffuse="FFE5A00D" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
+        <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
         <textureslidernib>-</textureslidernib>
         <textureslidernibfocus>-</textureslidernibfocus>
         <pulseonselect>false</pulseonselect>

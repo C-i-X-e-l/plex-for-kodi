@@ -1,4 +1,11 @@
 # coding=utf-8
+from .modern_skins import (
+    DEFAULT_COLORS,
+    DEFAULT_MODERN,
+    OVERLAY_COVER_ART_SIZES,
+    MODERN_THEMES,
+    SEEK_GEOMETRY,
+)
 
 TEMPLATE_CONTEXTS = {
     "core": {
@@ -6,6 +13,10 @@ TEMPLATE_CONTEXTS = {
         "needs_scaling": False,
         "hub_count": 8,  # Default number of hub rows on home screen
         "search_hub_count": 12,  # Fixed search result rows; must match SearchDialog.SEARCH_HUB_COUNT
+        "layout": "modern",  # 'modern' or 'classic'
+        "sidebar_search_top": True,
+        "overlay_cover_art": OVERLAY_COVER_ART_SIZES["medium"],
+        "seek_geom": SEEK_GEOMETRY["modern_floating"],
     },
     "indicators": {
         "base": {
@@ -72,6 +83,8 @@ TEMPLATE_CONTEXTS = {
                 "focusColor": None,
                 "noFocusColor": None
             },
+            "colors": DEFAULT_COLORS,
+            "modern": DEFAULT_MODERN,
 
             # specific interface config
             "episodes": {
@@ -219,3 +232,5 @@ TEMPLATE_CONTEXTS = {
         }
     }
 }
+
+TEMPLATE_CONTEXTS["themes"].update(MODERN_THEMES)

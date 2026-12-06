@@ -14,8 +14,12 @@
             <posy>0</posy>
             <width>1170</width>
             <height>{{ vscale(800) }}</height>
+            {% if core.layout == "modern" %}
+            <texture border="30">{{ theme.modern.assets.dialog_panel }}</texture>
+            {% else %}
             <texture>script.plex/white-square.png</texture>
             <colordiffuse>B3111111</colordiffuse>
+            {% endif %}
         </control>
         <control type="list" id="101">
             <posx>0</posx>
@@ -51,7 +55,7 @@
                         <width>35</width>
                         <height>{{ vscale(35) }}</height>
                         <texture>script.plex/indicators/playing-circle.png</texture>
-                        <colordiffuse>FFE5A00D</colordiffuse>
+                        <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                     </control>
                     <control type="group">
                         <visible>String.IsEmpty(ListItem.Property(video))</visible>
@@ -112,7 +116,7 @@
                                 <width>132</width>
                                 <height>{{ vscale(6) }}</height>
                                 <texture>script.plex/white-square.png</texture>
-                                <colordiffuse>C0000000</colordiffuse>
+                                <colordiffuse>{{ theme.colors.progress_track }}</colordiffuse>
                             </control>
                             <control type="image">
                                 <posx>0</posx>
@@ -120,7 +124,7 @@
                                 <width>132</width>
                                 <height>{{ vscale(4) }}</height>
                                 <texture>$INFO[ListItem.Property(progress)]</texture>
-                                <colordiffuse>FFCC7B19</colordiffuse>
+                                <colordiffuse>{{ theme.colors.progress }}</colordiffuse>
                             </control>
                         </control>
                         {% include "includes/watched_indicator.xml.tpl" with xoff=132+63 & yoff=11 & uw_posy=11 & uw_size=24 & scale="tiny" %}
@@ -202,7 +206,7 @@
                             <width>35</width>
                             <height>{{ vscale(35) }}</height>
                             <texture>script.plex/indicators/playing-circle.png</texture>
-                            <colordiffuse>FFE5A00D</colordiffuse>
+                            <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                         </control>
                         <control type="group">
                             <visible>String.IsEmpty(ListItem.Property(video))</visible>
@@ -309,6 +313,15 @@
                         <visible>Control.HasFocus(101)</visible>
                         <posx>63</posx>
                         <posy>{{ vscale(21) }}</posy>
+                        {% if core.layout == "modern" %}
+                        <control type="image">
+                            <posx>0</posx>
+                            <posy>0</posy>
+                            <width>1044</width>
+                            <height>{{ vscale(100) }}</height>
+                            <texture border="24">{{ theme.modern.assets.sidebar_active }}</texture>
+                        </control>
+                        {% else %}
                         <control type="image">
                             <posx>-40</posx>
                             <posy>{{ vscale(-40) }}</posy>
@@ -322,8 +335,9 @@
                             <width>1044</width>
                             <height>{{ vscale(100) }}</height>
                             <texture border="12">script.plex/white-square-rounded.png</texture>
-                            <colordiffuse>FFE5A00D</colordiffuse>
+                            <colordiffuse>{{ theme.colors.accent }}</colordiffuse>
                         </control>
+                        {% endif %}
                         <!-- comment the previous and uncomment the following for re-enabling options button -->
                         <!--<control type="image">
                             <posx>0</posx>
@@ -350,7 +364,7 @@
                             <font>font12</font>
                             <align>center</align>
                             <aligny>center</aligny>
-                            <textcolor>B8000000</textcolor>
+                            <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}B8000000{% endif %}</textcolor>
                             <label>[B]$INFO[ListItem.Property(track.number)][/B]</label>
                         </control>
                         <control type="image">
@@ -360,7 +374,7 @@
                             <width>35</width>
                             <height>{{ vscale(35) }}</height>
                             <texture>script.plex/indicators/playing-circle.png</texture>
-                            <colordiffuse>FF000000</colordiffuse>
+                            <colordiffuse>{% if core.layout == "modern" %}{{ theme.colors.sidebar_icon_active }}{% else %}{{ theme.colors.text_on_accent }}{% endif %}</colordiffuse>
                         </control>
                         <control type="group">
                             <visible>String.IsEmpty(ListItem.Property(video))</visible>
@@ -384,7 +398,7 @@
                                     <font>font12</font>
                                     <align>left</align>
                                     <aligny>center</aligny>
-                                    <textcolor>DF000000</textcolor>
+                                    <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}DF000000{% endif %}</textcolor>
                                     <label>[B]$INFO[ListItem.Label][/B]</label>
                                     <scroll>true</scroll>
                                 </control>
@@ -396,7 +410,7 @@
                                     <font>font10</font>
                                     <align>left</align>
                                     <aligny>center</aligny>
-                                    <textcolor>98000000</textcolor>
+                                    <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}98000000{% endif %}</textcolor>
                                     <label>$INFO[ListItem.Label2]</label>
                                     <scroll>true</scroll>
                                 </control>
@@ -422,7 +436,7 @@
                                     <width>178</width>
                                     <height>{{ vscale(6) }}</height>
                                     <texture>script.plex/white-square.png</texture>
-                                    <colordiffuse>C0000000</colordiffuse>
+                                    <colordiffuse>{{ theme.colors.progress_track }}</colordiffuse>
                                 </control>
                                 <control type="image">
                                     <posx>0</posx>
@@ -430,7 +444,7 @@
                                     <width>178</width>
                                     <height>{{ vscale(4) }}</height>
                                     <texture>$INFO[ListItem.Property(progress)]</texture>
-                                    <colordiffuse>FFCC7B19</colordiffuse>
+                                    <colordiffuse>{{ theme.colors.progress }}</colordiffuse>
                                 </control>
                             </control>
                             {% include "includes/watched_indicator.xml.tpl" with xoff=178+103 %}
@@ -445,7 +459,7 @@
                                     <font>font12</font>
                                     <align>left</align>
                                     <aligny>center</aligny>
-                                    <textcolor>DF000000</textcolor>
+                                    <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}DF000000{% endif %}</textcolor>
                                     <label>[B]$INFO[ListItem.Label][/B]</label>
                                     <scroll>true</scroll>
                                 </control>
@@ -457,7 +471,7 @@
                                     <font>font10</font>
                                     <align>left</align>
                                     <aligny>center</aligny>
-                                    <textcolor>98000000</textcolor>
+                                    <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}98000000{% endif %}</textcolor>
                                     <label>$INFO[ListItem.Label2]</label>
                                     <scroll>true</scroll>
                                 </control>
@@ -471,7 +485,7 @@
                             <font>font12</font>
                             <align>right</align>
                             <aligny>center</aligny>
-                            <textcolor>B8000000</textcolor>
+                            <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}B8000000{% endif %}</textcolor>
                             <label>[B]$INFO[ListItem.Property(track.duration)][/B]</label>
                         </control>
                     </control>
@@ -489,7 +503,7 @@
             <visible>true</visible>
             <texturesliderbackground colordiffuse="40000000" border="5">script.plex/white-square-rounded.png</texturesliderbackground>
             <texturesliderbar colordiffuse="77FFFFFF" border="5">script.plex/white-square-rounded.png</texturesliderbar>
-            <texturesliderbarfocus colordiffuse="FFE5A00D" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
+            <texturesliderbarfocus colordiffuse="{{ theme.colors.accent }}" border="5">script.plex/white-square-rounded.png</texturesliderbarfocus>
             <textureslidernib>-</textureslidernib>
             <textureslidernibfocus>-</textureslidernibfocus>
             <pulseonselect>false</pulseonselect>

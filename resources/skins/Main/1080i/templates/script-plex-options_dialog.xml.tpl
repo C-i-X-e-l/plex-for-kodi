@@ -13,6 +13,15 @@
     <visible>!String.IsEmpty(Window.Property(initialized))</visible>
     <posx>585</posx>
     <posy>{{ vperc(vscale(440)) }}</posy>
+    {% if core.layout == "modern" %}
+    <control type="image">
+        <posx>0</posx>
+        <posy>0</posy>
+        <width>750</width>
+        <height>{{ vscale(360) }}</height>
+        <texture border="30">{{ theme.modern.assets.dialog_panel }}</texture>
+    </control>
+    {% else %}
     <control type="image">
         <posx>-40</posx>
         <posy>{{ vscale(-40) }}</posy>
@@ -34,13 +43,14 @@
         <height>{{ vscale(80) }}</height>
         <texture colordiffuse="99000000" border="10">script.plex/white-square-top-rounded.png</texture>
     </control>
+    {% endif %}
 
     <control type="image">
         <posx>48</posx>
         <posy>{{ vscale(31) }}</posy>
         <width>19</width>
         <height>{{ vscale(19) }}</height>
-        <texture colordiffuse="FFE5A00D">script.plex/indicators/circle-19.png</texture>
+        <texture colordiffuse="{{ theme.colors.accent }}">script.plex/indicators/circle-19.png</texture>
     </control>
 
     <control type="label">
@@ -51,7 +61,7 @@
         <font>font12</font>
         <align>left</align>
         <aligny>center</aligny>
-        <textcolor>FFE5A00D</textcolor>
+        <textcolor>{{ theme.colors.accent }}</textcolor>
         <label>$INFO[Window.Property(header)]</label>
     </control>
 
@@ -89,11 +99,11 @@
             <width min="120">auto</width>
             <height>{{ vscale(143, 1.1) }}</height>
             <font>font10</font>
-            <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/buttons/blank-focus.png</texturefocus>
+            <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/buttons/blank-focus.png</texturefocus>
             <texturenofocus colordiffuse="99FFFFFF" border="50">script.plex/buttons/blank.png</texturenofocus>
             <textoffsetx>70</textoffsetx>
             <textcolor>FF000000</textcolor>
-            <focusedcolor>FF000000</focusedcolor>
+            <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
             <label>$INFO[Window.Property(button.0)]</label>
         </control>
         <control type="button" id="1002">
@@ -106,11 +116,11 @@
             <width min="120">auto</width>
             <height>{{ vscale(143, 1.1) }}</height>
             <font>font10</font>
-            <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/buttons/blank-focus.png</texturefocus>
+            <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/buttons/blank-focus.png</texturefocus>
             <texturenofocus colordiffuse="99FFFFFF" border="50">script.plex/buttons/blank.png</texturenofocus>
             <textoffsetx>70</textoffsetx>
             <textcolor>FF000000</textcolor>
-            <focusedcolor>FF000000</focusedcolor>
+            <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
             <label>$INFO[Window.Property(button.1)]</label>
         </control>
         <control type="button" id="1003">
@@ -123,11 +133,11 @@
             <width min="120">auto</width>
             <height>{{ vscale(143, 1.1) }}</height>
             <font>font10</font>
-            <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/buttons/blank-focus.png</texturefocus>
+            <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/buttons/blank-focus.png</texturefocus>
             <texturenofocus colordiffuse="99FFFFFF" border="50">script.plex/buttons/blank.png</texturenofocus>
             <textoffsetx>70</textoffsetx>
             <textcolor>FF000000</textcolor>
-            <focusedcolor>FF000000</focusedcolor>
+            <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
             <label>$INFO[Window.Property(button.2)]</label>
         </control>
     </control>

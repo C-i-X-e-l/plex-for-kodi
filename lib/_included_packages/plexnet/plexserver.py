@@ -205,7 +205,7 @@ class PlexServer(plexresource.PlexResource, signalsmixin.SignalsMixin):
 
         self.currentHubs = {} if self.currentHubs is None else self.currentHubs
 
-        newCW = util.INTERFACE.getPreference('hubs_use_new_continue_watching', False) and not search_query \
+        newCW = bool(util.INTERFACE.getPreference('hubs_use_new_continue_watching')) and not search_query \
             and not section
 
         if newCW:

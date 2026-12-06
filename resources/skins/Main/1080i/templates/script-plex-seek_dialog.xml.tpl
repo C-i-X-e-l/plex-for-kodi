@@ -20,6 +20,7 @@
     </control>
 </control>
 
+{% if core.layout != "modern" %}
 <control type="group" id="802">
     <!-- This is the buttonless OSD -->
     <visible>[!String.IsEmpty(Window.Property(show.OSD)) | [String.IsEmpty(Window.Property(is_plextuary)) + Window.IsVisible(seekbar)] | !String.IsEmpty(Window.Property(button.seek))] + !Window.IsVisible(osdvideosettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(subtitlesearch) + !Window.IsActive(playerprocessinfo) + !Window.IsActive(selectdialog) + !Window.IsVisible(osdcmssettings)</visible>
@@ -275,6 +276,7 @@
 </control>
 
 <!-- PPI -->
+{% endif %}
 <control type="group" id="803">
     <bottom>0</bottom>
     <height>{{ vscale(350) }}</height>
@@ -446,6 +448,9 @@
         <shadowcolor>black</shadowcolor>
     </control>
 </control>
+{% if core.layout == "modern" %}
+{% include "includes/modern/seek_osd.xml.tpl" %}
+{% else %}
 <control type="group" id="300">
     <visible>!String.IsEmpty(Window.Property(has.bif)) + !String.IsEmpty(Window.Property(bif.image)) + String.IsEmpty(Window.Property(show.chapters)) + [Control.HasFocus(100) | Control.HasFocus(501) | !String.IsEmpty(Window.Property(button.seek))] + [String.IsEmpty(Window.Property(no.osd.hide_info)) | !String.IsEmpty(Window.Property(show.OSD))] </visible>
     <animation effect="fade" time="100" delay="100" end="100">Visible</animation>
@@ -1149,4 +1154,6 @@
         <label>$INFO[Window.Property(skipMarkerName)]</label>
     </control>
 </control>
+{% include "includes/modern/info_card.xml.tpl" %}
+{% endif %}
 {% endblock controls %}

@@ -17,7 +17,7 @@
         <width>564</width>
         <height>{{ vscale(810) }}</height>
         <visible>String.IsEmpty(Window.Property(hide.kbd))</visible>
-        <texture colordiffuse="FF2D2D2D">script.plex/white-square.png</texture>
+        <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface_alt }}{% else %}FF2D2D2D{% endif %}">script.plex/white-square.png</texture>
     </control>
     <control type="image">
         <posx>0</posx>
@@ -25,7 +25,7 @@
         <width>564</width>
         <height>{{ vscale(248) }}</height>
         <visible>!String.IsEmpty(Window.Property(hide.kbd))</visible>
-        <texture colordiffuse="FF2D2D2D">script.plex/white-square.png</texture>
+        <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface_alt }}{% else %}FF2D2D2D{% endif %}">script.plex/white-square.png</texture>
     </control>
     <control type="image">
         <posx>0</posx>
@@ -54,9 +54,9 @@
     <height>{{ vscale(40) }}</height>
     <ondown>900</ondown>
     <font>font12</font>
-    <focusedcolor>FF000000</focusedcolor>
-    <texturefocus colordiffuse="FFE5A00D">script.plex/buttons/search-focus.png</texturefocus>
-    <texturenofocus colordiffuse="FFCC7B19">script.plex/buttons/search.png</texturenofocus>
+    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+    <texturefocus colordiffuse="{{ theme.colors.accent }}">script.plex/buttons/search-focus.png</texturefocus>
+    <texturenofocus colordiffuse="{{ theme.colors.accent_secondary }}">script.plex/buttons/search.png</texturenofocus>
     <onclick>Close</onclick>
     <label> </label>
 </control>
@@ -89,8 +89,56 @@
                 <posy>0</posy>
                 <width>151</width>
                 <height>{{ vscale(60) }}</height>
+                {% if core.layout == "modern" %}
+                <texture border="22">{{ theme.modern.assets.chip_idle }}</texture>
+                {% else %}
                 <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                {% endif %}
             </control>
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <visible>String.IsEqual(Window.Property(search.section),all) + !Control.HasFocus(901)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>151</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_selected }}</texture>
+            </control>
+            <control type="image">
+                <visible>Control.HasFocus(901)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>151</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_focus }}</texture>
+            </control>
+            <control type="label">
+                <scroll>false</scroll>
+                <visible>Control.HasFocus(901)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>151</width>
+                <height>{{ vscale(60) }}</height>
+                <font>font12</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
+                <label>$ADDON[script.plexmod 32345]</label>
+            </control>
+            <control type="label">
+                <scroll>false</scroll>
+                <visible>!Control.HasFocus(901)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>151</width>
+                <height>{{ vscale(60) }}</height>
+                <font>font12</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>{{ theme.colors.text }}</textcolor>
+                <label>$ADDON[script.plexmod 32345]</label>
+            </control>
+            {% else %}
             <control type="group">
                 <visible>String.IsEqual(Window.Property(search.section),all)</visible>
                 <control type="image">
@@ -98,7 +146,7 @@
                     <posy>0</posy>
                     <width>151</width>
                     <height>{{ vscale(60) }}</height>
-                    <texture colordiffuse="FFCC7B19">script.plex/white-square.png</texture>
+                    <texture colordiffuse="{{ theme.colors.accent_secondary }}">script.plex/white-square.png</texture>
                 </control>
                 <control type="label">
                     <scroll>false</scroll>
@@ -109,7 +157,7 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <textcolor>FF000000</textcolor>
+                    <textcolor>{{ theme.colors.text_on_accent }}</textcolor>
                     <label>All</label>
                 </control>
             </control>
@@ -126,6 +174,7 @@
                 <textcolor>FFFFFFFF</textcolor>
                 <label>$ADDON[script.plexmod 32345]</label>
             </control>
+            {% endif %}
         </control>
         <control type="group">
             <posx>154</posx>
@@ -135,16 +184,39 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
+                {% if core.layout == "modern" %}
+                <texture border="22">{{ theme.modern.assets.chip_idle }}</texture>
+                {% else %}
                 <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                {% endif %}
             </control>
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <visible>String.IsEqual(Window.Property(search.section),movie) + !Control.HasFocus(902)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_selected }}</texture>
+            </control>
+            <control type="image">
+                <visible>Control.HasFocus(902)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_focus }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <visible>String.IsEqual(Window.Property(search.section),movie)</visible>
                 <posx>0</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
-                <texture colordiffuse="FFCC7B19">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent_secondary }}">script.plex/white-square.png</texture>
             </control>
+            {% endif %}
         </control>
         <control type="group">
             <posx>231</posx>
@@ -154,16 +226,39 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
+                {% if core.layout == "modern" %}
+                <texture border="22">{{ theme.modern.assets.chip_idle }}</texture>
+                {% else %}
                 <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                {% endif %}
             </control>
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <visible>String.IsEqual(Window.Property(search.section),show) + !Control.HasFocus(903)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_selected }}</texture>
+            </control>
+            <control type="image">
+                <visible>Control.HasFocus(903)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_focus }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <visible>String.IsEqual(Window.Property(search.section),show)</visible>
                 <posx>0</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
-                <texture colordiffuse="FFCC7B19">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent_secondary }}">script.plex/white-square.png</texture>
             </control>
+            {% endif %}
         </control>
         <control type="group">
             <posx>308</posx>
@@ -173,16 +268,39 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
+                {% if core.layout == "modern" %}
+                <texture border="22">{{ theme.modern.assets.chip_idle }}</texture>
+                {% else %}
                 <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                {% endif %}
             </control>
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <visible>String.IsEqual(Window.Property(search.section),artist) + !Control.HasFocus(904)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_selected }}</texture>
+            </control>
+            <control type="image">
+                <visible>Control.HasFocus(904)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_focus }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <visible>String.IsEqual(Window.Property(search.section),artist)</visible>
                 <posx>0</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
-                <texture colordiffuse="FFCC7B19">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent_secondary }}">script.plex/white-square.png</texture>
             </control>
+            {% endif %}
         </control>
         <control type="group">
             <posx>384</posx>
@@ -192,16 +310,39 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
+                {% if core.layout == "modern" %}
+                <texture border="22">{{ theme.modern.assets.chip_idle }}</texture>
+                {% else %}
                 <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                {% endif %}
             </control>
+            {% if core.layout == "modern" %}
+            <control type="image">
+                <visible>String.IsEqual(Window.Property(search.section),photo) + !Control.HasFocus(905)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_selected }}</texture>
+            </control>
+            <control type="image">
+                <visible>Control.HasFocus(905)</visible>
+                <posx>0</posx>
+                <posy>0</posy>
+                <width>74</width>
+                <height>{{ vscale(60) }}</height>
+                <texture border="22">{{ theme.modern.assets.chip_focus }}</texture>
+            </control>
+            {% else %}
             <control type="image">
                 <visible>String.IsEqual(Window.Property(search.section),photo)</visible>
                 <posx>0</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(60) }}</height>
-                <texture colordiffuse="FFCC7B19">script.plex/white-square.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent_secondary }}">script.plex/white-square.png</texture>
             </control>
+            {% endif %}
         </control>
 
         <control type="group" id="900">
@@ -457,42 +598,42 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>77</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>154</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>231</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>308</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>385</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
         </control>
         <!-- IMAGES ROW 2 -->
@@ -504,42 +645,42 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>77</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>154</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>231</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>308</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>385</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
         </control>
         <!-- IMAGES ROW 3 -->
@@ -551,42 +692,42 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>77</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>154</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>231</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>308</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>385</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
         </control>
         <!-- IMAGES ROW 4 -->
@@ -598,42 +739,42 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>77</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>154</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>231</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>308</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>385</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
         </control>
         <!-- IMAGES ROW 5 -->
@@ -645,14 +786,14 @@
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>77</posx>
                 <posy>0</posy>
                 <width>74</width>
                 <height>{{ vscale(74) }}</height>
-                <texture colordiffuse="FF1F1F1F">script.plex/white-square.png</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface }}{% else %}FF1F1F1F{% endif %}">script.plex/white-square.png</texture>
             </control>
             <control type="image">
                 <posx>154</posx>
@@ -754,8 +895,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>A</label>
                 </control>
@@ -778,8 +919,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>B</label>
                 </control>
@@ -802,8 +943,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>C</label>
                 </control>
@@ -826,8 +967,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>D</label>
                 </control>
@@ -850,8 +991,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>E</label>
                 </control>
@@ -875,8 +1016,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>F</label>
                 </control>
@@ -904,8 +1045,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>G</label>
                 </control>
@@ -928,8 +1069,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>H</label>
                 </control>
@@ -952,8 +1093,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>I</label>
                 </control>
@@ -976,8 +1117,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>J</label>
                 </control>
@@ -1000,8 +1141,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>K</label>
                 </control>
@@ -1025,8 +1166,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>L</label>
                 </control>
@@ -1054,8 +1195,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>M</label>
                 </control>
@@ -1078,8 +1219,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>N</label>
                 </control>
@@ -1102,8 +1243,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>O</label>
                 </control>
@@ -1126,8 +1267,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>P</label>
                 </control>
@@ -1150,8 +1291,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>Q</label>
                 </control>
@@ -1175,8 +1316,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>R</label>
                 </control>
@@ -1204,8 +1345,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>S</label>
                 </control>
@@ -1228,8 +1369,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>T</label>
                 </control>
@@ -1252,8 +1393,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>U</label>
                 </control>
@@ -1276,8 +1417,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>V</label>
                 </control>
@@ -1300,8 +1441,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>W</label>
                 </control>
@@ -1325,8 +1466,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>X</label>
                 </control>
@@ -1354,8 +1495,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>Y</label>
                 </control>
@@ -1378,8 +1519,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>Z</label>
                 </control>
@@ -1402,8 +1543,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>0[B][/B]</label>
                 </control>
@@ -1426,8 +1567,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>1[B][/B]</label>
                 </control>
@@ -1450,8 +1591,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>2[B][/B]</label>
                 </control>
@@ -1475,8 +1616,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>3[B][/B]</label>
                 </control>
@@ -1504,8 +1645,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>4[B][/B]</label>
                 </control>
@@ -1528,8 +1669,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>5[B][/B]</label>
                 </control>
@@ -1552,8 +1693,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>6[B][/B]</label>
                 </control>
@@ -1576,8 +1717,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>7[B][/B]</label>
                 </control>
@@ -1600,8 +1741,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>8[B][/B]</label>
                 </control>
@@ -1625,8 +1766,8 @@
                     <font>font12</font>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <focusedcolor>FF000000</focusedcolor>
-                    <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                    <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                    <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                     <texturenofocus>-</texturenofocus>
                     <label>9[B][/B]</label>
                 </control>
@@ -1680,8 +1821,8 @@
                 <font>font12</font>
                 <align>center</align>
                 <aligny>center</aligny>
-                <focusedcolor>FF000000</focusedcolor>
-                <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <label>$ADDON[script.plexmod 32322]</label>
             </control>
@@ -1703,8 +1844,8 @@
                 <font>font12</font>
                 <align>center</align>
                 <aligny>center</aligny>
-                <focusedcolor>FF000000</focusedcolor>
-                <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <label>$ADDON[script.plexmod 32432]</label>
             </control>
@@ -1727,8 +1868,8 @@
                 <font>font12</font>
                 <align>center</align>
                 <aligny>center</aligny>
-                <focusedcolor>FF000000</focusedcolor>
-                <texturefocus colordiffuse="FFE5A00D" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
+                <focusedcolor>{{ theme.colors.text_on_accent }}</focusedcolor>
+                <texturefocus colordiffuse="{{ theme.colors.accent }}" border="50">script.plex/white-square-rounded-with-shadow.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <label>$ADDON[script.plexmod 32433]</label>
             </control>
@@ -1762,7 +1903,7 @@
                 <posy>0</posy>
                 <width>39</width>
                 <height>{{ vscale(39) }}</height>
-                <texture colordiffuse="FFE5A00D">script.plex/indicators/spinner.png</texture>
+                <texture colordiffuse="{{ theme.colors.accent }}">script.plex/indicators/spinner.png</texture>
             </control>
         </control>
     </control>
@@ -1857,7 +1998,7 @@
         <posy>0</posy>
         <width>700</width>
         <height>{{ vscale(1080) }}</height>
-        <texture colordiffuse="FF2D2D2D">script.plex/white-square.png</texture>
+        <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.surface_alt }}{% else %}FF2D2D2D{% endif %}">script.plex/white-square.png</texture>
     </control>
     <control type="label">
         <scroll>false</scroll>
@@ -1907,14 +2048,18 @@
                 <posy>0</posy>
                 <width>580</width>
                 <height>{{ vscale(50) }}</height>
+                {% if core.layout == "modern" %}
+                <texture border="20">{{ theme.modern.assets.sidebar_active }}</texture>
+                {% else %}
                 <texture border="10">script.plex/home/selected.png</texture>
+                {% endif %}
             </control>
             <control type="image">
                 <posx>20</posx>
                 <posy>{{ vscale(13) }}</posy>
                 <width>24</width>
                 <height>{{ vscale(24) }}</height>
-                <texture colordiffuse="FFFFFFFF">$INFO[ListItem.Property(icon)]</texture>
+                <texture colordiffuse="{% if core.layout == 'modern' %}{{ theme.colors.sidebar_icon_active }}{% else %}FFFFFFFF{% endif %}">$INFO[ListItem.Property(icon)]</texture>
             </control>
             <control type="label">
                 <posx>60</posx>
@@ -1924,7 +2069,7 @@
                 <font>font13</font>
                 <align>left</align>
                 <aligny>center</aligny>
-                <textcolor>FFFFFFFF</textcolor>
+                <textcolor>{% if core.layout == "modern" %}{{ theme.colors.sidebar_text_active }}{% else %}FFFFFFFF{% endif %}</textcolor>
                 <label>$INFO[ListItem.Label]</label>
             </control>
         </focusedlayout>
