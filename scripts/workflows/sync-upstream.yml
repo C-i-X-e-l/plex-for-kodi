@@ -1,0 +1,151 @@
+name: Sync Upstream (pannal/plex-for-kodi)
+
+on:
+  schedule:
+    # Weekly on Sundays at 12:00 UTC
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TARGET_BRANCH: feat/modern-vertical-ui
+      SYNC_BRANCH: sync/upstream-develop_kodi21
+      UPSTREAM_URL: https://github.com/pannal/plex-for-kodi.git
+      UPSTREAM_BRANCH: develop_kodi21
+    steps:
+      - name: Checkout fork with full history
+        uses: actions/checkout@v4
+        with:
+          ref: feat/modern-vertical-ui
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch upstream and check for new commits
+        id: check
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "${UPSTREAM_URL}"
+          git fetch upstream "${UPSTREAM_BRANCH}"
+          COUNT=$(git rev-list --count "HEAD..upstream/${UPSTREAM_BRANCH}")
+          echo "new_commits=${COUNT}" >> "$GITHUB_OUTPUT"
+          echo "Found ${COUNT} new upstream commit(s) on ${UPSTREAM_BRANCH}."
+          if [ "${COUNT}" -gt 0 ]; then
+            git log --oneline -n 30 "HEAD..upstream/${UPSTREAM_BRANCH}" > /tmp/upstream_log.txt
+          fi
+
+      - name: Attempt upstream merge
+        id: merge
+        if: steps.check.outputs.new_commits != '0'
+        run: |
+          git checkout -B "${SYNC_BRANCH}"
+          if git merge --no-edit "upstream/${UPSTREAM_BRANCH}"; then
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+            # Preserve +modern.N version suffix if upstream changed addon.xml version
+            python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("addon.xml")
+          txt = p.read_text(encoding="utf-8")
+          m = re.search(r'(<addon\b[^>]*\bversion=")([^"]+)(")', txt, flags=re.DOTALL)
+          if m and "+modern." not in m.group(2):
+              new_ver = f"{m.group(2)}+modern.1"
+              p.write_text(txt[:m.start(2)] + new_ver + txt[m.end(2):], encoding="utf-8")
+              print(f"Updated addon.xml version to {new_ver}")
+          PY
+            if ! git diff --quiet addon.xml; then
+              git add addon.xml
+              git commit --amend --no-edit
+            fi
+          else
+            echo "clean=false" >> "$GITHUB_OUTPUT"
+            git diff --name-only --diff-filter=U > /tmp/conflicts.txt || true
+            git merge --abort || true
+          fi
+
+      - name: Run test suite on merged branch
+        id: tests
+        if: steps.check.outputs.new_commits != '0' && steps.merge.outputs.clean == 'true'
+        continue-on-error: true
+        run: |
+          python3 -m pip install --upgrade pip pytest pillow
+          pytest -q | tee /tmp/pytest_out.txt
+
+      - name: Open or update Sync Pull Request
+        if: steps.check.outputs.new_commits != '0' && steps.merge.outputs.clean == 'true'
+        run: |
+          git push --force origin "${SYNC_BRANCH}"
+          TEST_STATUS="passed"
+          if [ "${{ steps.tests.outcome }}" != "success" ]; then
+            TEST_STATUS="FAILED (see workflow logs)"
+          fi
+          {
+            echo "## Upstream Sync from \`pannal/plex-for-kodi\` (\`${UPSTREAM_BRANCH}\`)"
+            echo ""
+            echo "- **Incoming commits:** ${{ steps.check.outputs.new_commits }}"
+            echo "- **Pytest suite:** ${TEST_STATUS}"
+            echo ""
+            echo "### Incoming commits (up to 30)"
+            echo '```'
+            cat /tmp/upstream_log.txt
+            echo '```'
+            echo ""
+            echo "Merging this PR into \`${TARGET_BRANCH}\` will automatically publish the updated build to the \`kodi-repo\` branch."
+          } > /tmp/pr_body.md
+
+          EXISTING=$(gh pr list --head "${SYNC_BRANCH}" --base "${TARGET_BRANCH}" --state open --json number --jq '.[0].number')
+          if [ -n "${EXISTING}" ]; then
+            gh pr edit "${EXISTING}" --body-file /tmp/pr_body.md
+          else
+            gh pr create \
+              --base "${TARGET_BRANCH}" \
+              --head "${SYNC_BRANCH}" \
+              --title "Sync upstream pannal/plex-for-kodi (${UPSTREAM_BRANCH})" \
+              --body-file /tmp/pr_body.md
+          fi
+
+      - name: Report merge conflicts via GitHub Issue
+        if: steps.check.outputs.new_commits != '0' && steps.merge.outputs.clean == 'false'
+        run: |
+          TITLE="Upstream sync conflict with pannal/plex-for-kodi (${UPSTREAM_BRANCH})"
+          {
+            echo "Automatic merge from \`pannal/plex-for-kodi\` (\`${UPSTREAM_BRANCH}\`) into \`${TARGET_BRANCH}\` hit merge conflicts."
+            echo ""
+            echo "### Conflicting files"
+            echo '```'
+            cat /tmp/conflicts.txt
+            echo '```'
+            echo ""
+            echo "### Incoming commits (up to 30)"
+            echo '```'
+            cat /tmp/upstream_log.txt
+            echo '```'
+            echo ""
+            echo "### How to resolve locally"
+            echo '```powershell'
+            echo ".\scripts\sync_upstream.ps1"
+            echo '```'
+          } > /tmp/issue_body.md
+
+          EXISTING=$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number --jq '.[0].number')
+          if [ -n "${EXISTING}" ]; then
+            gh issue comment "${EXISTING}" --body-file /tmp/issue_body.md
+          else
+            gh issue create --title "${TITLE}" --body-file /tmp/issue_body.md
+          fi

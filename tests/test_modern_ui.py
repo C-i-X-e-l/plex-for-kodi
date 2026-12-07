@@ -638,3 +638,28 @@ class ModernHomeTest(KodiTestCase):
         win._lastHubFocusID = 404  # empty slot
         win.focusActiveHub()
         self.assertEqual([402, ("first", 0)], win.focused_ids)
+
+    def test_fork_updater_configuration_and_versioning(self):
+        from lib.updater import ForkUpdater, get_updater
+        from lib.version import version_compare
+
+        self.assertIs(ForkUpdater, get_updater("fork"))
+        upd = get_updater("fork")(branch="develop_kodi21")
+        self.assertEqual("C-i-X-e-l/plex-for-kodi", upd.repo)
+        self.assertEqual("feat/modern-vertical-ui", upd.branch)
+        self.assertEqual(
+            "https://raw.githubusercontent.com/C-i-X-e-l/plex-for-kodi/feat/modern-vertical-ui/addon.xml",
+            upd.info_url,
+        )
+        self.assertEqual(
+            "https://github.com/C-i-X-e-l/plex-for-kodi/archive/refs/heads/feat/modern-vertical-ui.zip",
+            upd.download_url,
+        )
+        self.assertIsNone(upd.get_ref())
+
+        # Debian/Kodi version ordering for fork releases and upstream merges
+        self.assertGreater(version_compare("1.17.13+modern.1", "1.17.13"), 0)
+        self.assertGreater(version_compare("1.17.13+modern.2", "1.17.13+modern.1"), 0)
+        self.assertGreater(version_compare("1.17.14+modern.1", "1.17.13+modern.99"), 0)
+        self.assertGreater(version_compare("1.17.13+modern.1", "1.3.19"), 0)
+

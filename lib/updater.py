@@ -267,5 +267,34 @@ class RepositoryUpdater(Updater):
         return False
 
 
+@register_updater
+class ForkUpdater(Updater):
+    repo = "C-i-X-e-l/plex-for-kodi"
+    mode = "fork"
+    default_branch = "feat/modern-vertical-ui"
+    extra_cleanup = ("tests", "scripts", "docs", "pytest.ini", "TESTING_SQUAD.md")
+
+    def __init__(self, branch=None, mode="fork"):
+        if not branch or branch in ("develop_kodi21", "addon_kodi18"):
+            branch = self.default_branch
+        super(ForkUpdater, self).__init__(branch=branch, mode=mode)
+
+    def get_ref(self):
+        return None
+
+    def unpack(self):
+        final_dest = super(ForkUpdater, self).unpack()
+        for rel in self.extra_cleanup:
+            target = os.path.join(final_dest, rel)
+            if os.path.isdir(target):
+                shutil.rmtree(target, ignore_errors=True)
+            elif os.path.isfile(target):
+                try:
+                    os.remove(target)
+                except OSError:
+                    pass
+        return final_dest
+
+
 def get_updater(mode):
     return UPDATERS[mode]

@@ -1,0 +1,43 @@
+name: Publish Kodi Repository
+
+on:
+  push:
+    branches:
+      - feat/modern-vertical-ui
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-kodi-repo
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build Kodi repository files
+        run: python3 scripts/build_kodi_repo.py --out-repo /tmp/kodi-repo --dist /tmp/dist
+
+      - name: Publish orphan kodi-repo branch
+        run: |
+          VERSION=$(python3 -c "import xml.etree.ElementTree as ET; print(ET.parse('addon.xml').getroot().attrib['version'])")
+          cd /tmp/kodi-repo
+          git init -b kodi-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish Kodi repository for script.plexmod ${VERSION}"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin kodi-repo
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

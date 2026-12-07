@@ -46,7 +46,7 @@ def update_loop():
     check_interval = datetime.timedelta(hours=getSetting('update_interval_hours', 4))
     check_immediate = getSetting('update_check_startup', True)
     branch = getSetting('update_branch', "develop_kodi21")
-    mode = getSetting('update_source', 'repository')
+    mode = getSetting('update_source', 'fork')
     setGlobalProperty("update_available", '')
 
     updater = get_updater(mode)(branch=branch if KODI_VERSION_MAJOR > 18 else 'addon_kodi18')

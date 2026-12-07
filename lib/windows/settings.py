@@ -1142,9 +1142,9 @@ class Settings(object):
                 OptionsSetting(
                     'update_source',
                     T(33676, 'Update source'),
-                    'repository',
-                    (('beta', T(33678, 'Beta')), ('stable', T(33679, 'Stable')),
-                     ('repository', T(33680, 'Repository')))
+                    'fork',
+                    (('fork', T(36031, 'Modern Fork')), ('beta', T(33678, 'Beta')),
+                     ('stable', T(33679, 'Stable')), ('repository', T(33680, 'Repository')))
                 ).description(T(33677, 'Specifies the update mode. Will immediately check for a new version '
                                        'when changed and closing settings.\nDefault: Repository\n\nBeta: Bleeding '
                                        'edge (possibly unstable)\nStable: Stable branch (faster than Repository)\n'
