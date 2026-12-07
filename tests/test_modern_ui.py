@@ -142,6 +142,67 @@ class ModernTemplateTest(KodiTestCase):
             else:
                 self.assertIn("coverart-r10.png", xml)
 
+    def test_no_new_grouplist_button_wrappers_or_dangling_nav_across_all_templates(self):
+        """
+        Regression guard across every rendered template:
+        1. Modern layout must never introduce new <control type="group"> wrappers around
+           focusable controls inside any <control type="grouplist"> (which traps Kodi
+           grouplist D-pad navigation, as seen on OSD buttons and themed_button rows).
+        2. Modern layout must never introduce dangling navigation target IDs.
+        """
+        focusable = {
+            "button", "togglebutton", "radiobutton", "edit",
+            "spincontrol", "spincontrolex", "slider", "sliderex",
+            "list", "wraplist", "fixedlist", "panel",
+        }
+        nav_tags = ("onup", "ondown", "onleft", "onright")
+
+        def render_all(layout, theme_name):
+            ctx = copy.deepcopy(TEMPLATE_CONTEXTS)
+            ctx["core"]["layout"] = layout
+            ctx["core"]["seek_geom"] = get_seek_geometry(layout, theme_name)
+            return render_theme(make_engine(self.mktemp(), context=ctx), theme_name)
+
+        def scan(xml_str):
+            root = ET.fromstring(xml_str)
+            all_ids = {el.attrib["id"] for el in root.iter("control") if "id" in el.attrib}
+            wrapped = set()
+            for gl in root.iter("control"):
+                if gl.attrib.get("type") != "grouplist":
+                    continue
+                gl_id = gl.attrib.get("id")
+                for ch in gl.findall("control"):
+                    if ch.attrib.get("type") == "group":
+                        inner = tuple(
+                            (c.attrib.get("type"), c.attrib.get("id"))
+                            for c in ch.iter("control")
+                            if c.attrib.get("type") in focusable
+                        )
+                        if inner:
+                            wrapped.add((gl_id, ch.attrib.get("id"), inner))
+            dangling = set()
+            for dc in root.iter("defaultcontrol"):
+                t = (dc.text or "").strip()
+                if t.isdigit() and t not in all_ids:
+                    dangling.add(("defaultcontrol", None, t))
+            for el in root.iter("control"):
+                cid = el.attrib.get("id")
+                for tag in nav_tags:
+                    for nav in el.findall(tag):
+                        t = (nav.text or "").strip()
+                        if t.isdigit() and t not in all_ids:
+                            dangling.add((tag, cid, t))
+            return wrapped, dangling
+
+        classic = render_all("classic", "modern")
+        modern = render_all("modern", "solaris")
+        for name in sorted(modern):
+            with self.subTest(template=name):
+                c_wrap, c_dang = scan(classic[name])
+                m_wrap, m_dang = scan(modern[name])
+                self.assertEqual(set(), m_wrap - c_wrap, "New grouplist wrapper(s) in %s" % name)
+                self.assertEqual(set(), m_dang - c_dang, "New dangling nav target(s) in %s" % name)
+
 
 class FakeAction(int):
     """Kodi xbmcgui.Action behaves like an int with getId() and getButtonCode()."""

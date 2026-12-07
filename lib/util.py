@@ -48,7 +48,7 @@ PROFILE = translatePath(ADDON.getAddonInfo('profile'))
 
 
 DEF_THEME = "solaris"
-THEME_VERSION = 108
+THEME_VERSION = 109
 
 
 def defaultNewContinueWatching():
