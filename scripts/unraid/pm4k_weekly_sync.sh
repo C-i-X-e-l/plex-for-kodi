@@ -41,7 +41,7 @@ SKIP_IF_KODI_RUNNING="true"
 # Set to "1" when running manually to force rebuilding/republishing even if no new upstream commits
 FORCE_PUBLISH="${FORCE_PUBLISH:-0}"
 
-RUNNER_IMAGE="pm4k-sync-runner:latest"
+BASE_IMAGE="python:3.11-slim"
 
 # =============================================================================
 # Helpers
@@ -64,6 +64,16 @@ unraid_notify() {
 
 mkdir -p "$WORK_DIR" "${WORK_DIR}/android-keys"
 
+# Clean up any legacy custom image from earlier versions so Unraid shows no orphaned images
+if command -v docker >/dev/null 2>&1; then
+    docker image rm pm4k-sync-runner:latest >/dev/null 2>&1 || true
+    # Also clean up unused BASE_IMAGE if left behind by an earlier docker build (no-op if any container uses it)
+    cleanup_docker_images() {
+        docker image rm "$BASE_IMAGE" >/dev/null 2>&1 || true
+    }
+    trap cleanup_docker_images EXIT
+fi
+
 if [ ! -s "$TOKEN_FILE" ]; then
     unraid_notify "alert" \
         "Missing GitHub token" \
@@ -77,21 +87,23 @@ if [ -z "$GITHUB_TOKEN" ]; then
     exit 1
 fi
 
+# Fast host-side upstream SHA check (avoids pulling/running Docker at all when nothing changed)
+SHA_FILE="${WORK_DIR}/last_upstream_sha"
+if [ "$FORCE_PUBLISH" != "1" ] && [ -s "$SHA_FILE" ] && command -v curl >/dev/null 2>&1; then
+    CACHED_SHA="$(tr -d '\r\n' < "$SHA_FILE")"
+    REMOTE_SHA="$(curl -fsSL --max-time 15 \
+        -H "Accept: application/vnd.github.sha" \
+        -H "User-Agent: pm4k-modern-sync" \
+        "https://api.github.com/repos/${UPSTREAM_REPO}/commits/${UPSTREAM_BRANCH}" 2>/dev/null || true)"
+    if [ -n "$REMOTE_SHA" ] && [ "$REMOTE_SHA" = "$CACHED_SHA" ]; then
+        echo "PM4K Modern Fork Sync: Already up to date (${UPSTREAM_REPO}/${UPSTREAM_BRANCH} @ ${REMOTE_SHA:0:8})."
+        exit 0
+    fi
+fi
+
 if ! command -v docker >/dev/null 2>&1; then
     unraid_notify "alert" "Docker not available" "Docker daemon is required to run the isolated sync container."
     exit 1
-fi
-
-# Build tiny cached runner image once (reused on subsequent weekly runs)
-if ! docker image inspect "$RUNNER_IMAGE" >/dev/null 2>&1; then
-    echo "Building cached runner image ${RUNNER_IMAGE} (one-time setup)..."
-    docker build -t "$RUNNER_IMAGE" - <<'DOCKERFILE'
-FROM python:3.11-slim
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates android-tools-adb \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir pytest pillow
-DOCKERFILE
 fi
 
 # Write the worker script into WORK_DIR so container execution stays clean and readable
@@ -119,6 +131,7 @@ SKIP_IF_RUNNING = os.environ.get("SKIP_IF_KODI_RUNNING", "true").lower() == "tru
 REPO_DIR = Path("/work/repo")
 SHARE_DIR = Path("/share")
 STATUS_FILE = Path("/work/last_status.txt")
+SHA_FILE = Path("/work/last_upstream_sha")
 
 ORIGIN_URL = f"https://github.com/{FORK_REPO}.git"
 UPSTREAM_URL = f"https://github.com/{UPSTREAM_REPO}.git"
@@ -241,6 +254,12 @@ def main() -> int:
     print(f"Fetching {UPSTREAM_REPO}/{UPSTREAM_BRANCH}...")
     run(["git", "fetch", "upstream", UPSTREAM_BRANCH], cwd=REPO_DIR, env=git_env)
 
+    upstream_sha = run(
+        ["git", "rev-parse", f"upstream/{UPSTREAM_BRANCH}"],
+        cwd=REPO_DIR,
+        capture=True,
+    ).stdout.strip()
+
     incoming = int(
         run(
             ["git", "rev-list", "--count", f"HEAD..upstream/{UPSTREAM_BRANCH}"],
@@ -251,6 +270,7 @@ def main() -> int:
     print(f"Incoming upstream commits: {incoming}")
 
     if incoming == 0 and not FORCE_PUBLISH:
+        SHA_FILE.write_text(upstream_sha + "\n", encoding="utf-8")
         write_status("noop", "Already up to date", f"No new commits on {UPSTREAM_REPO}/{UPSTREAM_BRANCH}.")
         return 0
 
@@ -298,10 +318,7 @@ def main() -> int:
                 run(["git", "checkout", "--theirs", "addon.xml"], cwd=REPO_DIR)
                 set_version(addon_xml_path, new_ver)
                 run(["git", "add", "addon.xml"], cwd=REPO_DIR)
-                run(
-                    ["git", "commit", "--no-edit"],
-                    cwd=REPO_DIR,
-                )
+                run(["git", "commit", "--no-edit"], cwd=REPO_DIR)
             else:
                 run(["git", "merge", "--abort"], cwd=REPO_DIR, check=False)
                 conflict_list = ", ".join(unmerged) if unmerged else "unknown"
@@ -375,6 +392,7 @@ def main() -> int:
             print(dep.stderr, file=sys.stderr)
         deploy_note = " Local TV ADB push ran."
 
+    SHA_FILE.write_text(upstream_sha + "\n", encoding="utf-8")
     write_status(
         "normal",
         f"Synced PM4K Modern Fork to v{new_ver}",
@@ -386,6 +404,11 @@ def main() -> int:
 if __name__ == "__main__":
     sys.exit(main())
 PYTHON_EOF
+
+EXTRA_APT=""
+if [ "$DEPLOY_TVS" = "true" ]; then
+    EXTRA_APT="android-tools-adb"
+fi
 
 DOCKER_ARGS=(
     run --rm
@@ -400,6 +423,7 @@ DOCKER_ARGS=(
     -e "DEPLOY_TVS=${DEPLOY_TVS}"
     -e "TV_TARGETS=${TV_TARGETS}"
     -e "SKIP_IF_KODI_RUNNING=${SKIP_IF_KODI_RUNNING}"
+    -e "EXTRA_APT=${EXTRA_APT}"
     -v "${WORK_DIR}:/work"
     -v "${WORK_DIR}/android-keys:/root/.android"
 )
@@ -415,7 +439,12 @@ fi
 rm -f "${WORK_DIR}/last_status.txt"
 
 set +e
-docker "${DOCKER_ARGS[@]}" "$RUNNER_IMAGE" python3 /work/sync_worker.py
+docker "${DOCKER_ARGS[@]}" "$BASE_IMAGE" /bin/sh -ec '
+    apt-get update -qq >/dev/null
+    apt-get install -y -qq --no-install-recommends git ca-certificates $EXTRA_APT >/dev/null
+    pip install -q --no-cache-dir pytest pillow
+    exec python3 /work/sync_worker.py
+'
 RC=$?
 set -e
 
