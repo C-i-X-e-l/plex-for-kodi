@@ -256,6 +256,8 @@ def main() -> int:
         addon_zip = dist_dir / f"{ADDON_ID}-{version}.zip"
         repo_zip = dist_dir / "repository.cixel.plexmod-1.0.0.zip"
         tar_path = dist_dir / f"{ADDON_ID}-{version}.tar.gz"
+        if not tar_path.is_file():
+            tar_path = build_tarball(dist_dir, version)
     else:
         addon_zip, repo_zip = build_kodi_repo(dist_dir / "kodi-repo", dist_dir)
         tar_path = build_tarball(dist_dir, version)

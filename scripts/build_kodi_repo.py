@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
+import stat
 import subprocess
 import sys
 import zipfile
@@ -81,9 +83,22 @@ def build_repo_addon_zip(dest_zip: Path, repo_addon_xml: str) -> Path:
     return dest_zip
 
 
+def _rmtree_force(path: Path) -> None:
+    if not path.exists():
+        return
+
+    def _on_err(func, p, _exc):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except OSError:
+            pass
+
+    shutil.rmtree(path, onerror=_on_err)
+
+
 def build_kodi_repo(out_repo: Path, dist_dir: Path) -> tuple[Path, Path]:
-    if out_repo.exists():
-        shutil.rmtree(out_repo)
+    _rmtree_force(out_repo)
     zips_root = out_repo / "zips"
     addon_dir = zips_root / ADDON_ID
     repo_dir = zips_root / REPO_ADDON_ID
@@ -150,8 +165,7 @@ def publish_kodi_repo(out_repo: Path, remote: str = "origin", branch: str = KODI
     ).strip()
     version = read_addon_version()
     git_dir = out_repo / ".git"
-    if git_dir.exists():
-        shutil.rmtree(git_dir)
+    _rmtree_force(git_dir)
     subprocess.run(["git", "-C", str(out_repo), "init", "-b", branch], check=True)
     # Copy local repo author identity if configured
     for key in ("user.name", "user.email"):
@@ -172,7 +186,7 @@ def publish_kodi_repo(out_repo: Path, remote: str = "origin", branch: str = KODI
         ["git", "-C", str(out_repo), "push", "--force", remote_url, f"HEAD:refs/heads/{branch}"],
         check=True,
     )
-    shutil.rmtree(git_dir, ignore_errors=True)
+    _rmtree_force(git_dir)
     print(f"Published Kodi repo branch '{branch}' to {remote_url}")
 
 
